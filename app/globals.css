@@ -651,3 +651,23 @@ body:has(.overview){background:radial-gradient(ellipse 65% 62vh at 90% 0%,#a9652
  .backBar small{max-width:40%}
  .overview>section{margin-top:20px}
 }
+
+/* Prepare the canvas at its final size without exposing the fallback map. */
+.preparing .city{opacity:0;visibility:hidden;pointer-events:none}
+.city.loading .viewport{opacity:0}
+.mode[aria-busy=true]{cursor:progress;color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ .city.live:not(.inside) .viewport{transition:opacity .24s ease-out}
+}
+.directContact{display:flex;flex-wrap:wrap;gap:0 24px;font-style:normal;margin:10px 0}
+.directContact a{min-height:44px;color:var(--ink);overflow-wrap:anywhere;min-width:0;gap:10px}
+.directContact svg,.directContact a:hover{color:var(--accent)}
+.room8 .script .links a{color:var(--accent);background:none;padding:0;margin:0;min-height:44px;gap:4px}
+.room8 .script .links{gap:0 20px}
+.room8 .directContact{flex-direction:column;align-items:flex-start}
+.room8 .directContact a{max-width:100%}
+@media(max-width:759px){
+ .room8 .caption>p:has(+ .directContact){display:none}
+ .room8 .directContact{margin:2px 0}
+ .room8 .script .links{gap:0 14px}
+}

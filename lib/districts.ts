@@ -32,6 +32,7 @@ export const clampZoom=(n:number)=>Math.max(.78,Math.min(n,2.25))
 export type CameraView={angle:number;zoom:number;active:number}
 export const startView:CameraView={angle:.54,zoom:1,active:-1}
 export type Personal = {
+ phone?:string;email?:string;
  years?:string;name?:string;school?:string;degree?:string;github?:string;linkedin?:string;resume?:string;
  experience?:{date:string;name:string;detail:string;repo:string}[];
  awards?:{date:string;name:string;detail:string;repo:string}[]

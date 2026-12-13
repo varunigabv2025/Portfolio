@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {answer,related,prompts} from "../lib/answers.ts"
-import {projects,all,source} from "../lib/profile.ts"
+import {projects,archive,all,source} from "../lib/profile.ts"
 import {filterProjects,exhibits,swipeDirection} from "../lib/exhibits.ts"
 import {chapters,districts,paths,clampZoom} from "../lib/districts.ts"
 
@@ -62,4 +62,13 @@ test("Only deliberate horizontal swipes advance a display",()=>{
  assert.equal(swipeDirection(-95,9),1)
  assert.equal(swipeDirection(75,-12),-1)
  for(const [x,y] of [[2,2],[38,4],[15,98],[90,67],[-60,-80]])assert.equal(swipeDirection(x,y),0)
+})
+
+test("Solo builds have a technical focus and only team records identify a contribution",()=>{
+ for(const p of projects)assert.ok(p.focus&&p.work)
+ for(const record of archive){
+  assert.equal(Boolean(record.contribution),record.status.includes("team project"))
+  assert.ok(record.sections.length>=2)
+ }
+ assert.equal(archive.find(p=>p.contribution).repo,"SkillHive")
 })

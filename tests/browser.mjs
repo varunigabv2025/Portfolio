@@ -126,7 +126,7 @@ try {
   await waitTitle(current)
   await page.locator(".mode").click()
   await page.locator(".overview").waitFor()
-  assert.equal(await page.locator("canvas,.overview details,.overview select").count(),0)
+  assert.equal(await page.locator("canvas,.overview details,.overview select,.directContact").count(),0)
   await widthCheck()
   await audit()
   const names=await page.locator(".projectRow h3 button").allTextContents()
@@ -136,6 +136,9 @@ try {
     const urls=await row.locator("a").evaluateAll(links=>links.map(a=>a.href))
     await button(name).click()
     await focused(name)
+    const topics=await page.locator(".case h3").allTextContents()
+    assert.equal(topics.includes("My contribution"),name==="SkillHive AI")
+    assert.ok(topics.length>=2,name+" should explain the work and outcome")
     const links=page.locator(".case .projectLinks a")
     assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.href)),urls)
     assert.match(urls.at(-1),/^https:\/\/github.com\//)
@@ -225,7 +228,16 @@ try {
   await page.keyboard.press("Escape")
   await page.locator(".overview").waitFor()
   if(width===1440||width===390){
+    await page.evaluate(()=>{
+     window.mapFlashes=0
+     window.observer=new MutationObserver(()=>{
+      if(document.querySelector(".city .atlas"))window.mapFlashes++
+     })
+     window.observer.observe(document.body,{childList:true,subtree:true})
+    })
     await page.locator(".mode").click()
+    await page.locator(".explorer:not(.preparing) .city.live #pin-1").waitFor()
+    assert.equal(await page.evaluate(()=>{window.observer.disconnect();return window.mapFlashes}),0)
     await page.locator("#pin-1").click()
     if(width===1440){
       await page.locator(".city.inside").waitFor()
@@ -249,7 +261,11 @@ try {
     await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
     await page.goto("about:blank")
     await page.goto(url)
-    await page.locator(".city .atlas button").first().click()
+    await page.locator(".city .atlas button").first().waitFor()
+    await page.locator(".mode").click()
+    await page.locator(".overview").waitFor()
+    await page.locator(".mode").click()
+    await page.locator(".explorer:not(.preparing) .city .atlas button").first().click()
     await page.locator(".no3d").waitFor()
     assert.equal(await page.locator("canvas").count(),0)
     await page.locator(".continue").click()

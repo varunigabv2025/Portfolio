@@ -119,7 +119,7 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
   }
   if(spinner.current)spinner.current.rotation.y=state.time*.19+index*.6
  })
- const accent=ch===1?"#ffba67":ch===3?"#8affde":"#ffc58a"
+ const accent=ch===1?"#ffba67":ch===3?"#ffcb81":"#ffc58a"
  return <>
   <color attach="background" args={[ch===8?"#fbaf7d":"#e2b498"]}/>
   <fog attach="fog" args={[ch===8?"#815966":"#dfaf97",19,ch===8?48:60]}/>
@@ -160,12 +160,12 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
     {[-.12,.12].map(y=><mesh key={y} position={[side*1.8,y,.03]}><boxGeometry args={[3.6,.009,.005]}/><meshBasicMaterial color="#ffe3b9" transparent opacity={.51}/></mesh>)}
    </group>)}
   </group>}
-  {ch===3&&<group ref={spinner} position={[3.43,1.64,-1.69]}>
+  {ch===3&&<group ref={spinner} position={[3.43,1.49,-1.69]} scale={.87}>
     {Array.from({length:9},(_,i)=><group key={i} rotation={[0,i*6.283/9,0]}>
-      <mesh position={[1.53,Math.sin(i*3)*.35,0]}><icosahedronGeometry args={[.135,1]}/><meshStandardMaterial color={accent} emissive="#188c79"/></mesh>
+      <mesh position={[1.53,Math.sin(i*3)*.35,0]}><icosahedronGeometry args={[.135,1]}/><meshStandardMaterial color={accent} emissive="#a3511c"/></mesh>
       <mesh position={[.76,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.016,.016,1.54,6]}/><meshBasicMaterial color={accent}/></mesh>
     </group>)}
-    <mesh><icosahedronGeometry args={[.45,1]}/><meshStandardMaterial color="#9cf4ff" wireframe/></mesh>
+    <mesh><icosahedronGeometry args={[.45,1]}/><meshStandardMaterial color="#ffdfa8" wireframe/></mesh>
   </group>}
  </>
 }

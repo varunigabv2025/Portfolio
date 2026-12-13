@@ -1,6 +1,6 @@
 "use client"
 import {useCallback,useLayoutEffect,useEffect,useRef,useMemo,useState,lazy,Suspense} from "react"
-import {Check,MapPin,ArrowUp,ArrowDown,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Pause,Play} from "lucide-react"
+import {Mail,Phone,Check,MapPin,ArrowUp,ArrowDown,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Pause,Play} from "lucide-react"
 import {Sound} from "../components/Sound"
 import {MapPlan,City,Guard,supportsWebGL} from "../components/City"
 import Assistant from "../components/Navigation"
@@ -24,6 +24,16 @@ function Contact({info}:{info:Personal}){
  {!info.github&&<a href={source(projects[0])}>Public project on GitHub <ArrowUpRight size={16}/></a>}
  </div>
 }
+function ContactDetails({info}:{info:Personal}){
+ return <>
+ {(info.email||info.phone)&&<address className="directContact">
+ {info.email&&<a href={"mailto:"+info.email}><Mail size={17}/>{info.email}</a>}
+ {info.phone&&<a href={"tel:"+info.phone.replace(/[^+0-9]/g,"")}><Phone size={17}/>{info.phone}</a>}
+ </address>}
+ <Contact info={info}/>
+ </>
+}
+
 type Selection={ch:number;index:number;skill?:string}
 
 function DetailView({selection,info,close,overview=false}:{selection:Selection;info:Personal;close:()=>void;overview?:boolean}){
@@ -52,7 +62,7 @@ function OverviewSection({ch,info,open}:{ch:number;info:Personal;open:(selection
  if(ch===1)return <><h2>About me</h2><Interests info={info}/></>
  if(ch===2)return <ProjectList open={index=>open({ch,index})}/>
  if(ch===3)return <><h2>Skills</h2><SkillList open={skill=>open({ch,index:0,skill})}/></>
- if(ch===8)return <><h2>Contact</h2><p>{exhibits(ch,info)[0].detail}</p><Contact info={info}/></>
+ if(ch===8)return <><h2>Contact</h2><p>{exhibits(ch,info)[0].detail}</p><ContactDetails info={info}/></>
  return <>
  <h2>{chapters[ch].label}</h2>
  {exhibits(ch,info).map((item,index)=><article className="brief" key={item.title}>
@@ -147,7 +157,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  <h1 tabIndex={-1}>{hero}</h1>
  {ch!==1&&ch!==8&&<strong>{item.caption}</strong>}
  <p>{ch===1?"My ten projects are in the engineering tower. First up, see how ResearchMate AI traces an answer back to the page that supports it.":item.detail}</p>
- {ch===8?<Contact info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]} <ArrowUpRight size={16}/></button>}
+ {ch===8?<ContactDetails info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]} <ArrowUpRight size={16}/></button>}
  </div>
  </div>
  <button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
@@ -176,6 +186,7 @@ export default function Home(){
  const reveal=useCallback(()=>{cross(false);change(startView)},[])
  const [paused,hold]=useState(false),[entry,restart]=useState(0)
  const quick=ch<0
+ const [preparing,prepare]=useState(false)
  const [section,highlight]=useState(0)
  const map=useRef<HTMLDialogElement>(null)
  const [seen,remember]=useState<number[]>([])
@@ -192,7 +203,7 @@ export default function Home(){
  },[])
  const show=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);clearTimeout(after.current)
-  follow(n);restart(i=>i+1);fly(-1);cross(walk);if(!walk)change(startView);expand(false)
+  prepare(false);follow(n);restart(i=>i+1);fly(-1);cross(walk);if(!walk)change(startView);expand(false)
   if(n>=0)window.scrollTo({top:0,behavior:"instant"})
   cut(!walk)
   if(walk)after.current=window.setTimeout(()=>{cut(true);reveal()},6500)
@@ -247,6 +258,7 @@ export default function Home(){
  }
  function navigate(index:number){
   if(!quick){go(index);return}
+  prepare(false)
   const href=overviewHref(index)
   if(location.hash!==href)history.pushState(null,"",href)
   expand(false)
@@ -261,14 +273,14 @@ export default function Home(){
   </nav>
   <div className="right">
    {ch<=0&&<Resume info={info}/>}
-   <button className="mode" onClick={()=>go(quick?0:-1)}>{quick?<Map/>:<List/>}{quick?"Campus":"Quick Overview"}</button>
+   <button className="mode" aria-busy={preparing} onClick={()=>{if(quick){expand(false);prepare(true)}else go(-1)}}>{quick?<Map/>:<List/>}{preparing?"Opening…":quick?"Campus":"Quick Overview"}</button>
    {ch<=0&&<Assistant visit={navigate} personal={info} quick={quick}/>}
    <button className="menu" ref={trigger} onClick={()=>expand(!menu)} aria-expanded={menu} aria-label="Navigation">{menu?<X/>:<Menu/>}</button>
   </div>
  </header>
  {quick&&<Overview info={info} entry={entry} highlight={highlight}/>}
- {(ch===0||crossing)&&<main className={crossing?"explorer crossing":"explorer"} aria-hidden={crossing}>
- <City atDoor={()=>{if(flight>=0)show(flight,true)}} seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
+ {(ch===0||crossing||preparing)&&<main inert={preparing} className={preparing?"explorer preparing":crossing?"explorer crossing":"explorer"} aria-hidden={crossing||preparing}>
+ <City onPrepared={preparing?()=>go(0):undefined} atDoor={()=>{if(flight>=0)show(flight,true)}} seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
   <section className="intro">
    <small><i/>{person.role}</small>
    <h1 tabIndex={-1}>{info.name||"Engineering portfolio"}<em>.</em></h1>

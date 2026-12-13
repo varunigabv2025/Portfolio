@@ -24,13 +24,6 @@ export const credentialTopics=[
  "Python syntax, data types, control flow and functions.",
  "Relational queries, filtering and aggregation."
 ]
-export const extraDesign=[
- "An Expo client calls an Express API. JWT authentication protects loan and repayment records in PostgreSQL. The Android and web builds share the interface.",
- "Protected Express endpoints coordinate entries and submissions. A MongoDB transaction checks registration status and applies a conditional update to the capacity counter.",
- "The Express backend extracts résumé text, gathers public GitHub evidence and stores profile data in SQLite. The skill-swap demo matches complementary skills.",
- "The Streamlit portal retrieves relevant material with FAISS, supplies context for answers and hands unresolved requests to an agent.",
- "The FastAPI service packages repository signals for grounded analysis. The Next.js interface connects skill claims to supporting evidence."
-]
 export type Exhibit={title:string;caption:string;detail:string}
 export const subjects=["Python","Go","FastAPI","BM25","PyTorch","PostgreSQL","TypeScript","React Native"]
 export function events(info:Personal){return (info.awards||achievements).filter(e=>e.repo!=="concurrent-job-processor")}
@@ -47,7 +40,7 @@ export function exhibits(ch:number,info:Personal):Exhibit[]{
   {title:"Applied learning",caption:"Model evaluation",detail:"SkillGap uses cross-validation to compare classifiers. SentryLight evaluates how well a vision model distinguishes two vehicle classes."}]
  case 6:return credentials.map((c,i)=>({title:c.title,caption:c.issuer+" · "+c.date,detail:credentialTopics[i]}))
  case 7:return events(info).map(e=>({title:e.name,caption:e.repo?"Participant · "+e.date:e.date,detail:e.detail}))
- default:return [{title:info.name||"Contact",caption:person.role,detail:info.linkedin?"Have a question about a project or an internship opportunity? Connect with me on LinkedIn.":"This edition includes public project links. Personal contact details are reserved for the private preview."}]
+ default:return [{title:info.name||"Contact",caption:person.role,detail:info.email||info.phone?"Let’s talk about a project or internship opportunity.":info.linkedin?"Have a question about a project or an internship opportunity? Connect with me on LinkedIn.":"This edition includes public project links. Personal contact details are reserved for the private preview."}]
  }
 }
 

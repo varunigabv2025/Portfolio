@@ -2,9 +2,9 @@
 import {useState,useRef,useLayoutEffect,type ReactNode} from "react"
 import {createPortal} from "react-dom"
 import {ArrowUpRight,ArrowRight,ArrowLeft,Play} from "lucide-react"
-import {all,projects,source,type Project,type Entry} from "../lib/profile"
+import {all,projects,archive,source,type Project,type Entry} from "../lib/profile"
 import Image from "next/image"
-import {categories,filterProjects,extraDesign} from "../lib/exhibits"
+import {categories,filterProjects} from "../lib/exhibits"
 
 function Model({p,step}:{p:Project;step:number}){
  const x=[46,176,308,436]
@@ -158,6 +158,7 @@ function Process({p}:{p:Project}){
 export default function Exhibition({index}:{index:number}){
  const p=all[index]
  const study=index<projects.length?projects[index]:undefined
+ const record=archive[index-projects.length]
  const visual=study||p.repo==="MiniLedger"||p.repo==="Feedant"
  return <article className={visual?"case withDemo":"case"}>
  <div>
@@ -166,14 +167,17 @@ export default function Exhibition({index}:{index:number}){
  <p className="abstract">{p.summary}</p>
  <Links p={p}/>
  <div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
- {study?<><h3>My contribution</h3><p>{study.work}</p>
+ {study?<><h3>{study.focus}</h3><p>{study.work}</p>
  <h3>Results &amp; limits</h3><p>{study.result}</p>
  <details><summary>Technical details</summary>
  <h4>Challenge</h4><p>{study.challenge}</p>
  <h4>Architecture</h4><p>{study.design}</p>
  {study.tests&&<><h4>Testing</h4><p>{study.tests}</p></>}
  <a href={source(p)+"/blob/main/"+study.evidence} target="_blank" rel="noopener noreferrer">Inspect implementation <ArrowUpRight size={15}/></a></details></>:
- <><h3>How it works</h3><p>{extraDesign[index-projects.length]}</p>{p.tests&&<p>{p.tests}</p>}</>}
+ <>
+ {record.contribution&&<><h3>My contribution</h3><p>{record.contribution}</p></>}
+ {record.sections.map(([title,body])=><div key={title}><h3>{title}</h3><p>{body}</p></div>)}
+ </>}
  </div>
  {visual&&<div className="demonstration">
  {study&&<Process p={study}/>}

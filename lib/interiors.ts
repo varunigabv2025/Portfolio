@@ -6,8 +6,8 @@ import {chapters} from "./districts"
 import type {Exhibit} from "./exhibits"
 
 const tau=Math.PI*2
-const accents=["","#ffd693","#ffb460","#57f4c7","#ffcb88","#f9c98e","#ffda8b","#ff7e58","#fbbea1"]
-const floorColors=["","#adbabb","#66564a","#3b5861","#baa38d","#9b6952","#ddb583","#5a3c33","#be926f"]
+const accents=["","#ffd693","#ffb460","#ffc57d","#ffcb88","#f9c98e","#ffda8b","#ff7e58","#fbbea1"]
+const floorColors=["","#adbabb","#66564a","#594537","#baa38d","#9b6952","#ddb583","#5a3c33","#be926f"]
 function surface(w:number,h:number){
  const el=document.createElement("canvas")
  el.width=w;el.height=h
@@ -23,7 +23,7 @@ export function displayTexture(ch:number,index:number,item:Exhibit){
  const accent=accents[ch],light=ch===6||ch===5
  const bg=ctx.createLinearGradient(0,0,1200,420)
  bg.addColorStop(0,light?"#f6edd9":"#191411")
- bg.addColorStop(1,["","#57392c","#523425","#0f585b","#60372a","#d4b999","#efe1bd","#7e2c41"][ch])
+ bg.addColorStop(1,["","#57392c","#523425","#744222","#60372a","#d4b999","#efe1bd","#7e2c41"][ch])
  ctx.fillStyle=bg;ctx.fillRect(0,0,1200,630)
  ctx.strokeStyle=light?"#aa7944":"#ffffff47";ctx.lineWidth=2
  ctx.strokeRect(28,28,1144,574)
@@ -280,11 +280,11 @@ export function createHall(ch:number,compact:boolean){
    for(const h of [1,5.74])box(0,h,-7,28,.11,.15,black)
   }else{
    box(0,4.3,-9,32,9,.45,black)
-   for(let i=-32;i<32;i++)box(i*.44,4,-8.68,.16,8,.27,"#2f4158")
+   for(let i=-32;i<32;i++)box(i*.44,4,-8.68,.16,8,.27,ch===3?"#513c2c":"#2f4158")
   }
   box(0,H+.14,1,30,.23,24,night?"#241e19":cream)
   for(let x=-13;x<14;x+=night?1.54:.45){
-   box(x,H-.14,0,night?.17:.14,.29,22,night?steelBlue:ch===6?gold:oak)
+   box(x,H-.14,0,night?.17:.14,.29,22,ch===3?"#493523":night?steelBlue:ch===6?gold:oak)
   }
   for(let j=0;j<8;j++){
    const z=-7.3+j*2.27
@@ -313,8 +313,9 @@ export function createHall(ch:number,compact:boolean){
     pot(6.85,-1.2,1.2);pot(-.15,-.32,.92);seat(7.52,1.9,2.1,"#9d6241")
     halo(2.75,.033,0,8.2,"#ffe0ab")
   }else if(ch===3){
-    for(let i=0;i<4;i++)halo(3.25,5.2+i*.33,-2,5.3+.4*i,"#81f4e6")
-    plinth(3.45,-2.74,5.4,.88,"#203740")
+    frame(3.5,3.28,-3.4,6.2,3.25,gold)
+    for(let i=0;i<4;i++)halo(3.25,5.2+i*.33,-2,5.3+.4*i,"#ffda9c")
+    plinth(3.45,-2.74,5.4,.88,"#493323")
     for(let i=0;i<12;i++){
      const a=tau*i/12
      const x=3.4+3.85*Math.cos(a),z=-3.9+3.25*Math.sin(a)
@@ -323,7 +324,7 @@ export function createHall(ch:number,compact:boolean){
     }
     for(let i=0;i<8;i++){
      const x=-3.7+1.88*i
-     box(x,2.2,-7.42,1.62,4.4,.95,"#324558")
+     box(x,2.2,-7.42,1.62,4.4,.95,"#594231")
      for(let j=0;j<15;j++){
       box(x,.36+j*.25,-6.91,1.39,.18,.11,black)
       light(x-.5,.36+j*.25,-6.84,.15,.046,.03,j%4===0?"#ffa15b":accent)

@@ -31,13 +31,25 @@ export function MapPlan({active,visit,seen,large=false}:Select&{large?:boolean})
  {districts.map((d,i)=>{const Icon=icons[i];return <button key={i} style={{left:50+Math.sign(d.x)*32+"%",top:50+Math.sign(d.z)*32+"%"}} data-seen={seen.includes(i)} aria-current={i===active?"location":undefined} aria-label={"Map · "+d.title+(seen.includes(i)?" · visited":"")} title={d.label+(seen.includes(i)?" · visited":"")} onClick={()=>visit(i)}><Icon size={large?22:17}/>{large&&d.label}{seen.includes(i)&&<span className="visited"><Check size={11}/></span>}</button>})}
  </div>
 }
-export function City({view,change,visit,children,mounted,seen,atDoor}:{atDoor:()=>void;seen:number[];mounted:boolean;view:CameraView;change:(v:CameraView)=>void;visit:(n:number)=>void;children:ReactNode}){
+export function City({view,change,visit,children,mounted,seen,atDoor,onPrepared}:{onPrepared?:()=>void;atDoor:()=>void;seen:number[];mounted:boolean;view:CameraView;change:(v:CameraView)=>void;visit:(n:number)=>void;children:ReactNode}){
  const [mode,set]=useState<"init"|"3d"|"map">("init"),[live,show]=useState(false)
  const [hover,highlight]=useState(-1),[running,run]=useState(true),[reduced,reduce]=useState(false)
  const fallback=useCallback(()=>{set("map");show(false)},[])
  const ready=useCallback(()=>show(true),[])
  const [tools,toggleTools]=useState(false)
  const active=view.active
+ // Keep the overview on screen until Three has painted the first campus frame.
+ useEffect(()=>{
+  if(!live&&mode!=="map")return
+  if(!onPrepared)return
+  const frame=requestAnimationFrame(onPrepared)
+  return ()=>cancelAnimationFrame(frame)
+ },[live,mode,onPrepared])
+ useEffect(()=>{
+  if(mode!=="3d"||live)return
+  const timeout=window.setTimeout(fallback,10000)
+  return ()=>clearTimeout(timeout)
+ },[mode,live,fallback])
  useEffect(()=>{
   if(!mounted)return
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
@@ -48,12 +60,12 @@ export function City({view,change,visit,children,mounted,seen,atDoor}:{atDoor:()
  },[mounted])
  const rotate=(direction:number)=>change({...view,angle:view.angle+direction*Math.PI/6})
  const zoom=(factor:number)=>change({...view,zoom:clampZoom(view.zoom*factor)})
- return <div className={"city "+(active>=0?"inside ":"")+(live?"live":"flat")}>
+ return <div className={"city "+(active>=0?"inside ":"")+(mode==="map"?"flat":live?"live":"loading")}>
   <div className="viewport" aria-hidden="true">
    {mode==="3d"&&<Guard fail={fallback}><Suspense fallback={null}><Scene {...{view,change,visit,hover,highlight,atDoor,ready,running,reduced,fallback}}/></Suspense></Guard>}
   </div>
   <div className="mist"/>
-  {!live&&<MapPlan active={active} visit={visit} seen={seen} large/>}
+  {mode==="map"&&<MapPlan active={active} visit={visit} seen={seen} large/>}
   {active<0&&children}
   <div className="pins" hidden={!live||active>=0}>{districts.map((d,i)=>{
    const Icon=icons[i]

@@ -2,7 +2,8 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {answer,related,prompts} from "../lib/answers.ts"
 import {projects,all,source} from "../lib/profile.ts"
-import {districts,paths,clampZoom} from "../lib/districts.ts"
+import {filterProjects,exhibits} from "../lib/exhibits.ts"
+import {chapters,districts,paths,clampZoom} from "../lib/districts.ts"
 
 test("All questions offered by the interface return sources",()=>{
  for(const q of prompts){
@@ -32,11 +33,27 @@ test("Every exhibit has an implementation, architecture steps and distinct sourc
 })
 test("Every district is unique and maps to valid project records",()=>{
  assert.equal(new Set(districts.map(d=>d.title)).size,8)
- assert.deepEqual(new Set(districts.flatMap(d=>d.projects)),new Set(all.map((_,i)=>i)))
+ assert.equal(chapters.length,9)
+ assert.equal(new Set(chapters.map(c=>c.building)).size,9)
+ assert.deepEqual(exhibits(2,{}).map(e=>e.title),all.map(p=>p.name))
  for(const p of paths)assert.ok(districts[p.from]&&districts[p.to]&&p.from!==p.to)
 })
 test("Zoom stays within the range of the miniature",()=>{
  assert.equal(clampZoom(.1),.78)
  assert.equal(clampZoom(4),2.25)
  assert.equal(clampZoom(1),1)
+})
+
+test("Gallery filters apply together",()=>{
+ assert.equal(filterProjects("","All").length,10)
+ assert.equal(filterProjects("","Featured").length,5)
+ assert.equal(filterProjects("pgvector","AI / ML")[0].p.name,"ResearchMate AI")
+ assert.equal(filterProjects("Express","Mobile").length,2)
+ assert.equal(filterProjects("not-a-record","Mobile").length,0)
+})
+test("Public chapters are navigable without personal records",()=>{
+ for(let i=1;i<9;i++)assert.ok(exhibits(i,{}).every(item=>item.title&&item.detail))
+ assert.equal(exhibits(6,{}).length,3)
+ assert.equal(exhibits(7,{})[0].caption,"Finalist")
+ assert.ok(exhibits(7,{}).slice(1).every(e=>e.caption.startsWith("Participant")))
 })

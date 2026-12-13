@@ -1,6 +1,6 @@
 # Interactive engineering portfolio
 
-Explore a miniature waterfront city or open the recruiter overview at `/#overview`. Both views use the same engineering records. This branch contains a review edition with no personal résumé, contact information or academic records. Project links lead to public repositories and demos.
+Explore an engineering campus in nine chapters, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The review branch contains project evidence and omits personal documents, contact details and academic records.
 
 ## Run locally
 
@@ -13,21 +13,33 @@ npm run dev
 
 For the production export, run `npm run build` and then `npm start`. Open http://127.0.0.1:3000. Next.js generates static output in out. The build uses Sharp for the social preview. It needs no database, remote font service, analytics or AI keys.
 
-## Explore
+## Tour
 
-- Click a landmark, choose a labeled pin or navigate using the district menu. Drag to orbit, scroll to zoom, or use the rotation, zoom and reset buttons. Escape returns from a district. The mini-map supports direct travel and indicates the current location.
-- The AI lab explains search and model evaluation. The tower steps through a bounded Go worker pool. The application hub includes a screenshot of the local MiniLedger web build and a competition registration example. The mobility centre illustrates a route comparison and the two-class vision baseline.
-- The campus, professional centre, achievement gallery and communication centre cover learning, experience, credentials and sharing. Personal information appears only when supplied separately in a private review.
-- Quick Overview includes a skill graph and a plain skills list. The Ask me panel uses local evidence lookup. Unsupported questions return no fabricated answer.
-- Keyboard users can tab through buttons and navigate every district through the menu. Reduced motion disables camera easing and packet motion. A 2D map provides equivalent navigation when WebGL is unavailable.
+Choose **Explore My World** to enter the welcome lobby. The campus also supports selecting a building, a labeled pin or a map location. Drag to orbit and scroll to zoom. Rotation, zoom, reset and motion controls are available alongside the map.
+
+The header and bottom navigation move between chapters. Escape closes a menu or returns to campus. Inside a room, click its screen or use the exhibit arrows. Scroll down to read the full chapter.
+
+| Route | Space | Interaction |
+| --- | --- | --- |
+| `/#home` | Waterfront campus | Inspect eight destinations |
+| `/#about` | Welcome lobby | Explore engineering interests |
+| `/#projects` | Engineering exhibition | Filter ten projects, inspect five case studies and step through workflows |
+| `/#skills` | Technology lab | Trace a skill to its project evidence |
+| `/#experience` | Professional workspace | Examine contributions and source code |
+| `/#education` | Academic hall | Connect study topics to projects |
+| `/#certifications` | Credential gallery | Select a credential to inspect its issuer, date and topics |
+| `/#hackathons` | Innovation arena | Distinguish finalist and participation records |
+| `/#contact` | Rooftop lounge | Open the available links |
+
+The overview supports direct routes such as `/#overview/projects`. **Ask about my work** searches local evidence. The queue, registration and routing exercises are illustrative. The MiniLedger screenshot comes from a local web build. Read the project records for benchmark scope and limitations.
 
 ## Implementation
 
-The app uses the Next.js App Router, TypeScript, Three.js and React Three Fiber. lib/architecture.ts generates the geometry, seeded window textures and instanced materials. components/Scene.tsx projects building labels, animates the orthographic camera and resolves pointer selections. The city module loads on demand. The renderer shares geometry, caches the directional shadow map, caps pixel density, reduces geometry on mobile and releases GPU resources on unmount.
+Next.js App Router, TypeScript, React Three Fiber and Three.js render a static site. The campus uses an orthographic camera and the interiors use perspective cameras. The selected building sets the entrance position. Each room owns its scene, geometry, materials, display textures and reflections. Scenes load on demand and release GPU resources when closed. The render loop limits pixel density, caches static shadows and pauses room motion offscreen. Reduced motion skips camera travel. A map and readable chapter content remain available without WebGL.
 
-The animated links correspond to shared API patterns, FastAPI and vision evidence. Model results are scoped to their stated evaluation. The queue, registration and routing exercises are illustrative. They do not submit jobs, create registrations or provide real navigation.
-
-Update project records in lib/profile.ts, district associations in lib/districts.ts and retrieval rules in lib/answers.ts. Keep private documents outside public and outside version control. Static exports are public by design.
+- Edit technical records in `lib/profile.ts`, chapter routes in `lib/districts.ts` and exhibit mappings in `lib/exhibits.ts`.
+- Campus geometry lives in `lib/architecture.ts`. Room geometry and display artwork live in `lib/interiors.ts`.
+- Search rules live in `lib/answers.ts`. Keep private review data and documents outside the repository and public export.
 
 ## Checks
 

@@ -20,6 +20,7 @@ function Districts(props:SceneProps){
  const clock=useRef(0)
  const pose=useRef({x:0,z:0,y:0,angle:.54,zoom:1,focus:0})
  const first=useRef(true)
+ const approach=useRef({time:0,from:{x:0,z:0,y:0,angle:.54,zoom:1,focus:0}})
  useEffect(()=>()=>city.release(),[city])
  // A demand-driven canvas has no animation timer while paused. Redraw on every camera command.
  useEffect(()=>{invalidate()},[view,size.width,size.height,reduced,invalidate])
@@ -75,7 +76,7 @@ function Districts(props:SceneProps){
   function cancel(){pointer.current.down=false;highlight(-1)}
   function leave(){if(!pointer.current.down)highlight(-1)}
   function wheel(e:WheelEvent){
-    if(e.ctrlKey||e.metaKey)return
+    if(e.ctrlKey||e.metaKey||view.active>=0)return
     e.preventDefault()
     change({...view,zoom:clampZoom(view.zoom*Math.exp(-e.deltaY*.0012))})
   }
@@ -96,7 +97,7 @@ function Districts(props:SceneProps){
   const cam=state.camera as T.OrthographicCamera
   const p=pose.current,a=districts[view.active]
   const {width:w,height:h}=size
-  const target={x:a?.x||0,z:a?.z||0,y:(a?.h||0)*.46,angle:view.angle,zoom:view.zoom,focus:a?1:0}
+  const target={x:0,z:0,y:0,angle:view.angle,zoom:view.zoom,focus:0}
   let moving=false
   for(const k of Object.keys(p) as (keyof typeof p)[]){
     const diff=target[k]-p[k]
@@ -104,9 +105,27 @@ function Districts(props:SceneProps){
      p[k]+=diff*(1-Math.exp(-Math.min(delta,.08)*(pointer.current.down?32:6)));moving=true
     }else p[k]=target[k]
   }
-  const pitch=(small?.695:.615)-.12*p.focus
-  const cx=small?.5:(.655-.35*p.focus),cy=small?.65-.38*p.focus:.616-.122*p.focus
-  const units=Math.max(small?31:43, w/h*(small?49:25.5))/p.zoom
+  const trip=approach.current
+  if(!a){trip.time=0;trip.from={...p}}
+  let t=0
+  if(a){
+   if(!trip.time)trip.time=performance.now()
+   t=Math.min(1,(performance.now()-trip.time)/1010)
+   const k=t*t*(3-2*t),near=k*k
+   const from=trip.from
+   p.x=T.MathUtils.lerp(from.x,a.x,k)
+   p.z=T.MathUtils.lerp(from.z,a.z,k)+a.door*near
+   p.y=.73*k+Math.sin(Math.PI*k)*a.h*.27
+   p.angle=(1-k)*(from.angle%(Math.PI*2))
+   p.focus=k
+   p.zoom=from.zoom
+   moving=t<1
+  }
+  const pitch=T.MathUtils.lerp(small?.695:.615,.055,p.focus)
+  const cx=T.MathUtils.lerp(small?.5:.655,.5,p.focus)
+  const cy=T.MathUtils.lerp(small?.65:.616,.5,p.focus)
+  const units=T.MathUtils.lerp(Math.max(small?31:43,w/h*(small?49:25.5))/p.zoom,1.21,p.focus)
+  cam.near=a?Math.max(.1,55-units*1.02):.1
   cam.left=-units*cx;cam.right=units*(1-cx)
   cam.top=units*h/w*cy;cam.bottom=units*h/w*(cy-1)
   cam.position.set(p.x+Math.sin(p.angle)*Math.cos(pitch)*55,p.y+Math.sin(pitch)*55,p.z+Math.cos(p.angle)*Math.cos(pitch)*55)
@@ -123,7 +142,7 @@ function Districts(props:SceneProps){
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2
     const radius=w<1090?24:76
     const obscured=placed.some(other=>Math.abs(x-other.x)<radius*1.9&&Math.abs(y-other.y)<44)
-    const outside=x<radius||x>w-radius||y<123||y>h-55||(!small&&x<w*.36&&y<h*.65)
+    const outside=x<radius||x>w-radius||y<115||y>h-55||(!small&&x<w*.36&&y<h*.65)
     el.style.left=x+"px";el.style.top=y+"px"
     el.style.visibility=a||obscured||outside?"hidden":"visible"
     if(!obscured&&!outside)placed.push({x,y})

@@ -85,6 +85,7 @@ export const experience = [
   {date:"Web development",name:"Code-O-Fiesta",detail:"I developed the frontend for a three-round coding contest that included a maze challenge.",repo:"Code-O-Fiesta"}
 ]
 export const achievements = [
+  {date:"Finalist",name:"BLACKBOX",detail:"I qualified for the in-person round.",repo:""},
   {date:"July 2026",name:"Build with Gemma Hackathon",detail:"I contributed to SkillHive AI with my team.",repo:"SkillHive"},
   {date:"September 2026",name:"Innovation Unbound · TechnoVIT",detail:"I participated with Resilience Engine, a team project about managing irregular income.",repo:"-ResilienceEngine"},
   {date:"December 2026",name:"GoTask on Render",detail:"I adapted the Go server to bind to the port supplied by Render while keeping local CLI options.",repo:"concurrent-job-processor"}

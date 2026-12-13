@@ -1,13 +1,28 @@
-export const districts = [
-  {title:"AI Research Laboratory",label:"AI Research",x:0,z:0,h:4.1,projects:[0,1,7,9]},
-  {title:"Software Engineering Tower",label:"Engineering",x:0,z:-8,h:9.45,projects:[2]},
-  {title:"Application Innovation Hub",label:"Applications",x:-8,z:0,h:4.4,projects:[5,6]},
-  {title:"Smart Mobility Centre",label:"Mobility",x:8,z:0,h:2.9,projects:[3,4]},
-  {title:"University Campus",label:"Campus",x:-8,z:-8,h:4.8,projects:[]},
-  {title:"Professional Experience Centre",label:"Experience",x:8,z:-8,h:5.5,projects:[8]},
-  {title:"Achievement Gallery",label:"Achievements",x:-8,z:8.8,h:2.7,projects:[]},
-  {title:"Communication Centre",label:"Contact",x:3,z:8.8,h:5,projects:[]}
+export const chapters = [
+ {slug:"home",label:"Home",room:"Campus arrival",building:-1},
+ {slug:"about",label:"About Me",room:"Welcome lobby",building:0},
+ {slug:"projects",label:"Projects",room:"Engineering exhibition",building:1},
+ {slug:"skills",label:"Skills",room:"Technology lab",building:2},
+ {slug:"experience",label:"Experience",room:"Professional workspace",building:5},
+ {slug:"education",label:"Education",room:"Academic hall",building:4},
+ {slug:"certifications",label:"Certifications",room:"Credential gallery",building:6},
+ {slug:"hackathons",label:"Hackathons",room:"Innovation arena",building:3},
+ {slug:"contact",label:"Contact",room:"Rooftop lounge",building:7}
 ]
+export const chapterFor=(id:number)=>chapters.findIndex(c=>c.building===id)
+export const districts = [
+  {x:0,z:0,h:4.1,door:2.19},
+  {x:0,z:-8,h:9.45,door:1.72},
+  {x:-8,z:0,h:4.4,door:1.72},
+  {x:8,z:0,h:2.9,door:2.08},
+  {x:-8,z:-8,h:4.8,door:1.25},
+  {x:8,z:-8,h:5.5,door:1.54},
+  {x:-8,z:8.8,h:2.7,door:1.59},
+  {x:3,z:8.8,h:5,door:1.49}
+].map((geometry,i)=>{
+ const item=chapters[chapterFor(i)]
+ return {...geometry,title:item.room,label:item.label}
+})
 export const paths = [
   {label:"FastAPI",from:0,to:3},
   {label:"HTTP APIs",from:1,to:2},
@@ -17,7 +32,7 @@ export const clampZoom=(n:number)=>Math.max(.78,Math.min(n,2.25))
 export type CameraView={angle:number;zoom:number;active:number}
 export const startView:CameraView={angle:.54,zoom:1,active:-1}
 export type Personal = {
- name?:string;school?:string;degree?:string;github?:string;linkedin?:string;resume?:string;
+ years?:string;name?:string;school?:string;degree?:string;github?:string;linkedin?:string;resume?:string;
  experience?:{date:string;name:string;detail:string;repo:string}[];
  awards?:{date:string;name:string;detail:string;repo:string}[]
 }

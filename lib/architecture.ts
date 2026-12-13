@@ -236,6 +236,17 @@ export function buildCity(small:boolean){
    disc(0,4.34,0,.97,.16,white);disc(0,4.54,0,.51,.28,steel)
    disc(0,5.24,0,.045,1.32,white);disc(0,5.78,0,.061,.35,"#e6774f")
   }
+  // Paired glass entrance with an illuminated canopy, aligned to the camera path.
+  const front=a.door
+  box(0,.73,front,1.22,1.16,.24,dark)
+  for(const q of [-1,1]){
+    box(q*.266,.68,front+.135,.486,.97,.045,"#427999")
+    box(q*.072,.68,front+.18,.022,.24,.026,white)
+    box(q*.587,.73,front+.21,.072,1.16,.11,bronze)
+  }
+  box(0,1.31,front+.23,1.47,.088,.66,stone)
+  box(0,1.257,front+.52,1.34,.03,.028,"#ffe3a6")
+  box(0,.108,front+.3,1.53,.19,.76,stone)
   owner=-1;X=0;Z=0
  }
  // Public square with a reflecting pool and four garden walks.

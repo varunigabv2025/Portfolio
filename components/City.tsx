@@ -1,10 +1,19 @@
 "use client"
 import {Component,lazy,Suspense,useCallback,useEffect,useState,type ReactNode} from "react"
-import {Atom,Building2,Blocks,TrainFront,GraduationCap,BriefcaseBusiness,Trophy,Send,Plus,Minus,RotateCcw,RotateCw,Scan,Pause,Play,Mouse,Map as MapIcon} from "lucide-react"
+import {DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send,Plus,Minus,RotateCcw,RotateCw,Scan,Pause,Play,Mouse,Map as MapIcon} from "lucide-react"
 import {districts,startView,clampZoom,type CameraView} from "../lib/districts"
 const Scene=lazy(()=>import("./Scene"))
-export const icons=[Atom,Building2,Blocks,TrainFront,GraduationCap,BriefcaseBusiness,Trophy,Send]
-class Guard extends Component<{children:ReactNode;fail:()=>void}>{
+export const icons=[DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send]
+let supported:boolean|undefined
+export function supportsWebGL(){
+ if(supported===undefined){
+  const gl=document.createElement("canvas").getContext("webgl2")
+  supported=Boolean(gl)
+  gl?.getExtension("WEBGL_lose_context")?.loseContext()
+ }
+ return supported
+}
+export class Guard extends Component<{children:ReactNode;fail:()=>void}>{
  state={failed:false}
  static getDerivedStateFromError(){return {failed:true}}
  componentDidCatch(){this.props.fail()}
@@ -34,9 +43,7 @@ export function City({view,change,visit,children,mounted}:{mounted:boolean;view:
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
   const motion=()=>reduce(mq.matches)
   motion();mq.addEventListener("change",motion)
-  const gl=document.createElement("canvas").getContext("webgl2")
-  const frame=requestAnimationFrame(()=>set(gl?"3d":"map"))
-  gl?.getExtension("WEBGL_lose_context")?.loseContext()
+  const frame=requestAnimationFrame(()=>set(supportsWebGL()?"3d":"map"))
   return ()=>{cancelAnimationFrame(frame);mq.removeEventListener("change",motion)}
  },[mounted])
  const rotate=(direction:number)=>change({...view,angle:view.angle+direction*Math.PI/6})
@@ -50,18 +57,18 @@ export function City({view,change,visit,children,mounted}:{mounted:boolean;view:
   {active<0&&children}
   <div className="pins" hidden={!live||active>=0}>{districts.map((d,i)=>{
    const Icon=icons[i]
-   return <button id={"pin-"+i} className={"pin"+(hover===i?" lit":"")} key={i} aria-label={d.title} title={d.title}
+   return <button id={"pin-"+i} className={"pin"+(hover===i?" lit":"")} key={i} aria-label={d.label+" · "+d.title} title={d.title}
      onFocus={()=>highlight(i)} onBlur={()=>highlight(-1)} onPointerEnter={()=>highlight(i)} onPointerLeave={()=>highlight(-1)}
      onClick={()=>{openMap(false);highlight(-1);visit(i)}}><Icon size={16}/><span>{d.label}</span></button>
   })}</div>
-  {live&&<><button className="map-toggle" aria-label={mapped?"Close district map":"Open district map"} aria-expanded={mapped} onClick={()=>openMap(!mapped)}><MapIcon size={15}/>{mapped?"Close map":"District map"}</button>
-  <div className={"mini "+(mapped?"showmap":"")}><MapPlan active={active} visit={i=>{openMap(false);visit(i)}}/><div><MapIcon size={14}/>{districts[active]?.label||"City overview"}</div></div>
-  <div className="tools" role="group" aria-label="City controls">
+  {live&&active<0&&<><button className="map-toggle" aria-label={mapped?"Close district map":"Open district map"} aria-expanded={mapped} onClick={()=>openMap(!mapped)}><MapIcon size={15}/>{mapped?"Close map":"District map"}</button>
+  <div className={"mini "+(mapped?"showmap":"")}><MapPlan active={active} visit={i=>{openMap(false);visit(i)}}/><div><MapIcon size={14}/>{districts[active]?.label||"Campus overview"}</div></div>
+  <div className="tools" role="group" aria-label="Campus controls">
    <button title="Rotate left" aria-label="Rotate left" onClick={()=>rotate(-1)}><RotateCcw/></button>
    <button title="Rotate right" aria-label="Rotate right" onClick={()=>rotate(1)}><RotateCw/></button>
    <button title="Zoom in" aria-label="Zoom in" disabled={view.zoom>=2.25} onClick={()=>zoom(1.19)}><Plus/></button>
    <button title="Zoom out" aria-label="Zoom out" disabled={view.zoom<=.78} onClick={()=>zoom(1/1.19)}><Minus/></button>
-   <button title="Reset city view" aria-label="Reset city view" onClick={()=>change(startView)}><Scan/></button>
+   <button title="Reset campus view" aria-label="Reset campus view" onClick={()=>change(startView)}><Scan/></button>
    {!reduced&&<button aria-label={running?"Pause motion":"Play motion"} title={running?"Pause motion":"Play motion"} onClick={()=>run(!running)}>{running?<Pause/>:<Play/>}</button>}
   </div>
   {active<0&&<div className="hint"><Mouse size={15}/>Drag to rotate <i/> Scroll to zoom</div>}

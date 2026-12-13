@@ -11,7 +11,7 @@ export default function Assistant({visit,personal}:{visit:(i:number)=>void;perso
  [{text:personal.school+" · "+personal.degree,href:"#education"}]:
  personal.experience&&/intern|experience/i.test(asked)?personal.experience.map(e=>({text:e.name+" · "+e.detail,href:"#experience"})):answer(asked)
  return <>
- <button className="ask" onClick={()=>dialog.current?.showModal()} aria-label="Ask about my work"><Sparkles size={17}/><span>Ask me</span></button>
+ <button className="ask" onClick={()=>dialog.current?.showModal()} aria-label="Ask about my work"><Sparkles size={17}/><span>Ask about my work</span></button>
  <dialog ref={dialog} aria-labelledby="assistant">
   <div className="row"><h2 id="assistant">Ask about my work</h2><button aria-label="Close assistant" onClick={()=>dialog.current?.close()}><X/></button></div>
   <p>Search projects, skills and experience. Your question stays in this browser.</p>
@@ -20,6 +20,6 @@ export default function Assistant({visit,personal}:{visit:(i:number)=>void;perso
    <input autoFocus aria-label="Portfolio question" value={query} onChange={e=>change(e.target.value)} placeholder="Which projects use Python?" maxLength={200}/>
    <button aria-label="Search portfolio" disabled={!query.trim()}><ArrowUp/></button>
   </form>
-  <div className="results" aria-live="polite">{asked&&(results.length?results.map(r=><a key={r.text} href={r.href} onClick={e=>{if(r.href.startsWith("#")){e.preventDefault();visit(r.href==="#education"?4:r.href==="#experience"?5:6)}dialog.current?.close()}}>{r.text}<ArrowUpRight size={18}/></a>):<p>No matching evidence. Try a project name or a suggested question.</p>)}</div>
+  <div className="results" aria-live="polite">{asked&&(results.length?results.map(r=><a key={r.text} href={r.href} onClick={e=>{if(r.href.startsWith("#")){e.preventDefault();visit(r.href==="#education"?5:r.href==="#experience"?4:6)}dialog.current?.close()}}>{r.text}<ArrowUpRight size={18}/></a>):<p>No matching evidence. Try a project name or a suggested question.</p>)}</div>
  </dialog></>
 }

@@ -3,7 +3,7 @@ import {useState} from "react"
 import {ArrowUpRight,Plus,Play} from "lucide-react"
 import {all,source,type Project,type Entry} from "../lib/profile"
 import Image from "next/image"
-import {districts} from "../lib/districts"
+import {categories,filterProjects,extraDesign} from "../lib/exhibits"
 
 function Model({p,step}:{p:Project;step:number}){
  const x=[46,176,308,436]
@@ -72,7 +72,7 @@ function WorkerPool(){
 function RouteDemo(){
  const [mode,pick]=useState(0)
  return <div className="simulation">
-  <div className="row"><b>Route comparison</b><small>Sample map</small></div>
+  <div className="row"><b>Route comparison</b><small>Illustrative map</small></div>
   <svg viewBox="0 0 360 164" aria-label="Two illustrative paths between A and B" role="img">
    <defs><pattern id="blocks" width="55" height="40" patternUnits="userSpaceOnUse"><rect width="50" height="35" fill="#304365" rx="4"/></pattern></defs>
    <rect x="0" y="0" width="360" height="164" fill="url(#blocks)"/>
@@ -102,6 +102,7 @@ function Process({p}:{p:Project}){
  return <>
  {p.id==="gotask"?<WorkerPool/>:p.id==="access"?<RouteDemo/>:null}
  <div className="simulation">
+ <small>Illustrated workflow</small>
  {p.id!=="gotask"&&p.id!=="access"&&<Model p={p} step={step}/>}
  <div className="steps">{p.steps.map(([name],i)=><button key={i} aria-pressed={i===step} onClick={()=>focus(i)}>{name}</button>)}</div>
  <p aria-live="polite">{p.steps[step][1]}</p>
@@ -112,19 +113,41 @@ function Process({p}:{p:Project}){
  <a href={source(p)+"/blob/main/"+p.evidence}>Inspect implementation ↗</a></details>
  </>
 }
-export default function Exhibition({id}:{id:number}){
- const [tab,set]=useState(0)
- const choices=districts[id].projects.map(i=>all[i])
- const p=choices[tab]
+export default function Exhibition({index,select}:{index:number;select:(n:number)=>void}){
+ const [query,search]=useState(""),[category,pick]=useState("All")
+ const results=filterProjects(query,category)
+ // Advancing the 3D display can take the visitor outside the current filter.
+ const [last,remember]=useState(index)
+ if(last!==index){
+  remember(index)
+  if(!results.some(row=>row.i===index)){search("");pick("All")}
+ }
+ const filtered=results
+ const chosen=filtered.find(e=>e.i===index)||filtered[0]
+ const p=chosen?.p
+ function update(q:string,c:string){
+  search(q);pick(c)
+  const next=filterProjects(q,c)[0]
+  if(next)select(next.i)
+ }
  return <>
- {choices.length>1&&<div className="choices">{choices.map((item,i)=><button key={item.repo} aria-pressed={i===tab} onClick={()=>set(i)}>{item.name.replace(" Intelligence Engine","").replace(" Competition Platform","").replace("GitHub Intelligence Analyzer","GitHub Analyzer")}</button>)}</div>}
- <article key={p.repo}>
- <small>{p.status}</small><h3>{p.name}</h3><p>{p.summary}</p>
+ <div className="galleryHeading"><h2>Project gallery</h2>
+ <input type="search" aria-label="Search projects" placeholder="Search projects or technologies" value={query} onChange={e=>update(e.target.value,category)}/></div>
+ <div className="choices">{categories.map(c=><button key={c} onClick={()=>update(query,c)} aria-pressed={category===c}>{c}</button>)}</div>
+ <div className="directory" aria-label="Projects">{filtered.map(({p:item,i})=>
+ <button key={i} aria-pressed={p===item} onClick={()=>select(i)}>{item.name}</button>)}</div>
+ <p role="status">{filtered.length} of {all.length} projects{p?" · Viewing "+p.name:" · Try another search."}</p>
+ {p&&<article key={p.repo} className="case">
+ <div><small>{p.status}</small><h3>{p.name}</h3><p>{p.summary}</p>
  <div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
  <Links p={p}/>
+ {"id" in p?<><h4>My contribution</h4><p>{(p as Project).work}</p></>:<><h4>Architecture</h4><p>{extraDesign[chosen.i-5]}</p><p>{p.tests}</p></>}
+ </div>
+ <div>
  {"id" in p&&<Process p={p as Project}/>}
  {p.repo==="MiniLedger"&&<figure><Image loading="eager" unoptimized src="/miniledger.png" width="390" height="795" alt="MiniLedger sign-in with a phone field and an instant demo option"/><figcaption>MiniLedger · Local web build</figcaption></figure>}
- {p.repo==="Feedant"&&<><Competition/><p>{p.tests}</p></>}
+ {p.repo==="Feedant"&&<Competition/>}
  {!("id" in p)&&<div className="result"><h4>Engineering focus</h4><p>{p.concepts.join(" · ")}</p></div>}
- </article></>
+ </div></article>}
+ </>
 }

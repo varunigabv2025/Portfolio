@@ -4,7 +4,7 @@ import {origin} from "../lib/origin"
 import "./globals.css"
 
 const title="Engineering portfolio | "+person.role
-const description="Explore applied ML, retrieval and backend projects, code and evaluations."
+const description="Explore the engineering campus, projects, skills, experience and credentials, or open the quick overview."
 export const metadata:Metadata={
  metadataBase:new URL(origin),title,description,
  alternates:{canonical:"/"},openGraph:{title,description,type:"website",url:"/",images:[{url:"/preview.png",width:1200,height:630,alt:"AI/ML and software developer"}]},

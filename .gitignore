@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+test-results/
+*.log
+public/*.pdf
+public/core.webp
+public/preview.png
+docs/
+*.local

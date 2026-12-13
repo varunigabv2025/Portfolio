@@ -8,7 +8,6 @@ next-env.d.ts
 test-results/
 *.log
 public/*.pdf
-public/core.webp
 public/preview.png
 docs/
 *.local

@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {answer,related,prompts} from "../lib/answers.ts"
 import {projects,all,source} from "../lib/profile.ts"
-import {network} from "../lib/network.ts"
+import {districts,paths,clampZoom} from "../lib/districts.ts"
 
 test("All questions offered by the interface return sources",()=>{
  for(const q of prompts){
@@ -30,12 +30,13 @@ test("Every exhibit has an implementation, architecture steps and distinct sourc
  assert.equal(new Set(all.map(source)).size,all.length)
  for(const p of projects){assert.equal(p.steps.length,4);assert.ok(p.evidence&&p.result&&p.design)}
 })
-test("Indexed neural geometry stays bounded on both layouts",()=>{
- for(const small of [true,false]){
-  const d=network(small)
-  assert.equal(d.points.length,d.colors.length)
-  assert.ok(d.edges.every(i=>i>=0&&i<d.sizes.length))
-  assert.ok(d.points.every(Number.isFinite))
- }
- assert.ok(network(true).sizes.length<network().sizes.length)
+test("Every district is unique and maps to valid project records",()=>{
+ assert.equal(new Set(districts.map(d=>d.title)).size,8)
+ assert.deepEqual(new Set(districts.flatMap(d=>d.projects)),new Set(all.map((_,i)=>i)))
+ for(const p of paths)assert.ok(districts[p.from]&&districts[p.to]&&p.from!==p.to)
+})
+test("Zoom stays within the range of the miniature",()=>{
+ assert.equal(clampZoom(.1),.78)
+ assert.equal(clampZoom(4),2.25)
+ assert.equal(clampZoom(1),1)
 })

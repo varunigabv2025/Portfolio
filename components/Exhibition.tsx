@@ -1,7 +1,9 @@
 "use client"
 import {useState} from "react"
-import {ArrowUpRight,ChevronLeft,ChevronRight,Plus} from "lucide-react"
-import {archive,projects,source,type Project} from "../lib/profile"
+import {ArrowUpRight,Plus,Play} from "lucide-react"
+import {all,source,type Project,type Entry} from "../lib/profile"
+import Image from "next/image"
+import {districts} from "../lib/districts"
 
 function Model({p,step}:{p:Project;step:number}){
  const x=[46,176,308,436]
@@ -49,30 +51,80 @@ function Model({p,step}:{p:Project;step:number}){
  </svg>
 }
 
-export default function Exhibition(){
- const [index,set]=useState(0),[step,focus]=useState(0)
- const p=projects[index]
- function select(i:number){set((i+projects.length)%projects.length);focus(0)}
+
+function WorkerPool(){
+ const [tick,setTick]=useState(0)
+ const waiting=["J01","J02","J03","J04","J05","J06"]
+ const rounds=[
+  ["Idle","Idle","Idle"],["J01","J02","J03"],["J04","J02 · retry","J05"],["J06","Idle","Idle"],["Idle","Idle","Idle"]
+ ]
+ const sent=[0,3,5,6,6][tick]
+ const finished=[0,0,2,5,6][tick]
+ return <div className="simulation">
+  <div className="row"><b>Worker pool</b><small>Illustrative run</small></div>
+  <p>Buffered channel</p>
+  <div className="queue">{waiting.map((id,i)=><span className={i<sent?"gone":""} key={id}>{id}</span>)}</div>
+  <div className="workers" aria-live="polite">{rounds[tick].map((job,i)=><div key={i}>Worker {i+1}<b>{job}</b></div>)}</div>
+  <div className="row"><span>{finished} of 6 complete</span><button onClick={()=>setTick((tick+1)%5)}><Play size={15}/>{["Dispatch jobs","Retry J02","Finish retry","Drain queue","Reset jobs"][tick]}</button></div>
+ </div>
+}
+
+function RouteDemo(){
+ const [mode,pick]=useState(0)
+ return <div className="simulation">
+  <div className="row"><b>Route comparison</b><small>Sample map</small></div>
+  <svg viewBox="0 0 360 164" aria-label="Two illustrative paths between A and B" role="img">
+   <defs><pattern id="blocks" width="55" height="40" patternUnits="userSpaceOnUse"><rect width="50" height="35" fill="#304365" rx="4"/></pattern></defs>
+   <rect x="0" y="0" width="360" height="164" fill="url(#blocks)"/>
+   {["M20 118H217V78H327V38","M20 118H52V38H327"].map((d,i)=><path key={i} d={d} strokeWidth={mode===i?6:3} stroke={mode===i?"#69ecda":"#bbc6e0"} fill="none" strokeDasharray={mode===i?"none":"5 5"}/>)}
+   <circle cx="20" cy="118" r="7" fill="#fff"/><circle cx="327" cy="38" r="7" fill="#fff"/>
+   <text x="15" y="145">A</text><text x="324" y="24">B</text>
+  </svg>
+  <div className="choices">{["Shortest time","More evidence"].map((v,i)=><button key={v} aria-pressed={mode===i} onClick={()=>pick(i)}>{v}</button>)}</div>
+  <p aria-live="polite">{mode?"The detour has mapped curb cuts and more reported sidewalk coverage. Those details still need field checks.":"The quicker route crosses a segment with no sidewalk data. Its accessibility remains unknown."}</p>
+ </div>
+}
+function Competition(){
+ const [run,start]=useState(false)
+ return <div className="simulation"><div className="row"><b>One available place</b><small>Example</small></div>
+  <p>Two registration requests arrive together. The transaction checks capacity before recording a registration.</p>
+  <div className="workers" aria-live="polite"><div>Request A<b>{run?"Registered":"Waiting"}</b></div><div>Request B<b>{run?"Full":"Waiting"}</b></div><div>Available<b>{run?0:1}</b></div></div>
+  <button onClick={()=>start(!run)}>{run?"Reset example":"Process requests"}</button></div>
+}
+function Links({p}:{p:Entry}){
+ return <div className="links"><a href={source(p)}>Source code <ArrowUpRight size={15}/></a>{p.demo&&<a href={p.demo}>Live demo <ArrowUpRight size={15}/></a>}</div>
+}
+export function RecordList({p}:{p:Entry}){
+ return <details><summary>{p.name}<Plus size={17}/></summary><div className="record"><small>{p.status}</small><p>{p.summary}</p><p>{p.stack.join(" · ")}</p>{"result" in p&&<p>{(p as Project).result}</p>}{p.tests&&<p>{p.tests}</p>}<Links p={p}/></div></details>
+}
+function Process({p}:{p:Project}){
+ const [step,focus]=useState(0)
  return <>
- <div className="tabs">{projects.map((p,i)=><button key={p.id} aria-pressed={i===index} onClick={()=>select(i)}>{p.name.split(" Intelligence")[0]}</button>)}</div>
- <article key={index} className="exhibit">
-   <div className="story" aria-live="polite">
-   <div className="mono">0{index+1} / 05 &nbsp; · &nbsp; {p.domain}</div><h3>{p.name}</h3>
-   <p>{p.summary}</p><div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
-   <div className="links"><a href={source(p)}>GitHub <ArrowUpRight size={16}/></a>{p.demo&&<a href={p.demo}>Live demo <ArrowUpRight size={16}/></a>}<span>{p.status}</span></div>
-   </div>
-   <div className="diagram">
-    <Model p={p} step={step}/>
-    <div className="steps">{p.steps.map(([name],i)=><button key={i} aria-pressed={i===step} onClick={()=>focus(i)}>{name}</button>)}</div>
-    <p aria-live="polite">{p.steps[step][1]}</p>
-   </div>
-   <details className="study"><summary>Read case study <Plus size={18}/></summary>
-    {Object.entries({"The problem":p.challenge,"My contribution":p.work,"Architecture":p.design,"What I learned":p.result,"Testing":p.tests}).map(([k,v])=>v&&<div key={k}><h4>{k}</h4><p>{v}</p></div>)}
-    <a href={source(p)+"/blob/main/"+p.evidence}>Inspect implementation ↗</a>
-   </details>
-   <div className="switch"><button aria-label="Previous project" onClick={()=>select(index-1)}><ChevronLeft/></button><button aria-label="Next project" onClick={()=>select(index+1)}><ChevronRight/></button></div>
- </article>
- <details className="archive"><summary>Project archive · {archive.length} more <Plus size={18}/></summary>
- {archive.map(a=><article key={a.repo}><div className="mono">{a.status}</div><h3>{a.name}</h3><p>{a.summary} {a.tests}</p><p>{a.stack.join(" · ")}</p><div className="links"><a href={source(a)}>GitHub ↗</a>{a.demo&&<a href={a.demo}>Live demo ↗</a>}</div></article>)}</details>
+ {p.id==="gotask"?<WorkerPool/>:p.id==="access"?<RouteDemo/>:null}
+ <div className="simulation">
+ {p.id!=="gotask"&&p.id!=="access"&&<Model p={p} step={step}/>}
+ <div className="steps">{p.steps.map(([name],i)=><button key={i} aria-pressed={i===step} onClick={()=>focus(i)}>{name}</button>)}</div>
+ <p aria-live="polite">{p.steps[step][1]}</p>
+ </div>
+ <div className="result"><h4>Engineering result</h4><p>{p.result}</p></div>
+ <details><summary>Read case study <Plus size={17}/></summary>
+ {Object.entries({"The problem":p.challenge,"My contribution":p.work,"Architecture":p.design,"Testing":p.tests}).map(([k,v])=>v&&<div key={k}><h4>{k}</h4><p>{v}</p></div>)}
+ <a href={source(p)+"/blob/main/"+p.evidence}>Inspect implementation ↗</a></details>
  </>
+}
+export default function Exhibition({id}:{id:number}){
+ const [tab,set]=useState(0)
+ const choices=districts[id].projects.map(i=>all[i])
+ const p=choices[tab]
+ return <>
+ {choices.length>1&&<div className="choices">{choices.map((item,i)=><button key={item.repo} aria-pressed={i===tab} onClick={()=>set(i)}>{item.name.replace(" Intelligence Engine","").replace(" Competition Platform","").replace("GitHub Intelligence Analyzer","GitHub Analyzer")}</button>)}</div>}
+ <article key={p.repo}>
+ <small>{p.status}</small><h3>{p.name}</h3><p>{p.summary}</p>
+ <div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
+ <Links p={p}/>
+ {"id" in p&&<Process p={p as Project}/>}
+ {p.repo==="MiniLedger"&&<figure><Image loading="eager" unoptimized src="/miniledger.png" width="390" height="795" alt="MiniLedger sign-in with a phone field and an instant demo option"/><figcaption>MiniLedger · Local web build</figcaption></figure>}
+ {p.repo==="Feedant"&&<><Competition/><p>{p.tests}</p></>}
+ {!("id" in p)&&<div className="result"><h4>Engineering focus</h4><p>{p.concepts.join(" · ")}</p></div>}
+ </article></>
 }

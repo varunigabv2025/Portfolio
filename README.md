@@ -1,6 +1,6 @@
 # Interactive engineering portfolio
 
-Explore an engineering campus with eight galleries, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The review branch contains project evidence and omits personal documents, contact details and academic records.
+Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The review branch contains project evidence and omits personal documents, contact details and academic records.
 
 ## Run locally
 
@@ -15,11 +15,11 @@ For the production export, run `npm run build` and then `npm start`. Open http:/
 
 ## Tour
 
-Choose **Explore My World** to approach the lobby and walk through sliding glass doors. Selecting a campus destination also plays the skippable approach. Header links, the gallery map, direct routes and reduced motion bypass the walk. The campus also supports selecting a building, a labeled pin or a map location. Drag to orbit and scroll to zoom. Rotation, zoom, reset and motion controls are available alongside the map.
+Choose **Explore My World** to approach the lobby and walk through sliding glass doors. Selecting a campus destination also plays the skippable approach. Header links, the campus map, direct routes and reduced motion bypass the walk. The campus also supports selecting a building, a labeled pin or a map location. Drag to orbit and scroll to zoom. Open **View** for rotation, zoom and reset. The pause control stops motion. The same sunset lighting, illuminated windows and brass accents carry through to the rooftop.
 
-Scroll, swipe up or use the arrow keys to follow a continuous museum route. The welcome lobby leads directly to a hall with ten physical displays. Continue after the tenth project to reach the lab and the remaining galleries. Select an object or the next destination in the footer to advance. Open a label to inspect details in a full reading view, then return at the same exhibit. Escape closes the reading view or returns to campus.
+Scroll, swipe up or use the arrow keys to follow a continuous campus route. The welcome lobby leads directly to a hall with ten physical displays. Continue after the tenth project to reach the lab and the remaining destinations. Select an object or the next destination in the footer to advance. Open a label to inspect details in a full reading view, then return at the same exhibit. Escape closes the reading view or returns to campus.
 
-Select the gallery number for the map, sound and motion preferences. Blue indicates the current gallery. Green checks mark locations visited this session. Sound is off by default. Enabling it creates local Web Audio effects for indoor ambience, doors, footsteps, interface interactions and rooftop wind. A remembered preference requires a new tour interaction after reload. If storage is unavailable, an in-memory flag lasts until the page reloads. The reading view and controls also work without WebGL.
+Select the stop number for the map, sound and motion preferences. Blue indicates the current stop. Green checks mark locations visited this session. Sound is off by default. Enabling it creates local Web Audio effects for indoor ambience, doors, footsteps, interface interactions and rooftop wind. A remembered preference requires a new tour interaction after reload. If storage is unavailable, an in-memory flag lasts until the page reloads. The reading view and controls also work without WebGL.
 
 | Route | Space | Interaction |
 | --- | --- | --- |
@@ -28,8 +28,8 @@ Select the gallery number for the map, sound and motion preferences. Blue indica
 | `/#projects` | Engineering exhibition | Filter ten projects, inspect five case studies and step through workflows |
 | `/#skills` | Technology lab | Trace a skill to its project evidence |
 | `/#experience` | Professional workspace | Examine contributions and source code |
-| `/#education` | Academic hall | Connect study topics to projects |
-| `/#certifications` | Credential gallery | Select a credential to inspect its issuer, date and topics |
+| `/#education` | University library | Connect study topics to projects |
+| `/#certifications` | Achievement gallery | Select a credential to inspect its issuer, date and topics |
 | `/#hackathons` | Innovation arena | Distinguish finalist and participation records |
 | `/#contact` | Rooftop lounge | Open the available links |
 

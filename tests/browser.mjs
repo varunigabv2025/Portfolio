@@ -36,6 +36,20 @@ try {
   await page.locator(".live canvas").waitFor()
   console.log("FCP",width,await page.evaluate(()=>performance.getEntriesByName("first-contentful-paint")[0]?.startTime))
   await widthCheck()
+  await page.locator(".pin:visible").first().waitFor()
+  const labels=await page.locator(".pin:visible").evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+  assert.equal(labels.length,8,"Every building is labeled at "+width)
+  labels.forEach((box,i)=>{
+    assert.ok(box.width>=44&&box.height>=44&&box.left>=0&&box.right<=width)
+    for(const other of labels.slice(i+1))assert.ok(box.right<=other.left||other.right<=box.left||box.top>=other.bottom||other.top>=box.bottom,"Overlapping labels at "+width)
+  })
+  await button("Camera controls").click()
+  await button("Zoom in").click()
+  await button("Rotate left").click()
+  await button("Reset campus view").click()
+  await page.keyboard.press("Escape")
+  assert.equal(await button("Camera controls").getAttribute("aria-expanded"),"false")
+  await widthCheck()
   if(width===1440){
    await button("Pause motion").click()
    await button("Expand campus map").click()
@@ -83,7 +97,7 @@ try {
    assert.equal(names.size,10)
    await page.keyboard.press("ArrowUp")
    await waitTitle("GitHub Intelligence Analyzer")
-   console.log("Ten projects and museum boundaries passed")
+   console.log("Ten projects and campus boundaries passed")
   }
   await button("Project details").click()
   assert.equal(await page.locator(".directory button").count(),10)
@@ -108,7 +122,7 @@ try {
   assert.match(await page.locator(".workers").innerText(),/retry/i)
   await page.locator(".case summary").click()
   await widthCheck()
-  await button("Back to museum").click()
+  await button("Back to tour").click()
   await waitTitle("GoTask")
   await page.locator(".mode").click()
   await page.locator(".overview").waitFor()
@@ -138,7 +152,7 @@ try {
     await page.locator(".continue").click()
     await button("Project details").click()
     await button("GoTask").click()
-    console.log("No-WebGL museum passed")
+    console.log("No-WebGL campus passed")
   }
   if(width===768){
    await page.goto("about:blank")

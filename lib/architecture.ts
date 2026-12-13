@@ -10,14 +10,14 @@ function facade(short:boolean){
  c.width=384;c.height=512
  const ctx=c.getContext("2d")!
  const gradient=ctx.createLinearGradient(0,0,90,510)
- ;["#abcfea","#4277a1","#6098b4","#224666","#396782","#152e49"].forEach((v,i)=>gradient.addColorStop(i/5,v))
+ ;["#dfa37d","#43637c","#426681","#152e48","#264962","#152437"].forEach((v,i)=>gradient.addColorStop(i/5,v))
  ctx.fillStyle=gradient;ctx.fillRect(0,0,384,512)
  let seed=54
  const random=()=> (seed=seed*16807%2147483647)/2147483647
  const w=short?24:32,h=short?64:24
  for(let x=0;x<c.width;x+=w){
   for(let y=0;y<c.height;y+=h){
-   ctx.fillStyle=random()<.12?["#f7cb86","#ffe5ad","#e6b069"][Math.floor(random()*3)]:"rgba(2,26,60,"+random()*.44+")"
+   ctx.fillStyle=random()<.26?["#f7cb86","#ffe5ad","#e6b069"][Math.floor(random()*3)]:"rgba(2,26,60,"+random()*.44+")"
    ctx.fillRect(x,y,w,h)
    ctx.fillStyle="#243c55";ctx.fillRect(x,y+h-3,w,3)
    ctx.fillStyle="#cbdeee";ctx.fillRect(x,y,1.8,h)
@@ -29,8 +29,39 @@ function facade(short:boolean){
  return map
 }
 
+// A single static reflection map keeps ripples fixed to the water while orbiting.
+function harbour(small:boolean){
+ const c=document.createElement("canvas")
+ const size=small?1024:2048
+ c.width=c.height=size
+ const ctx=c.getContext("2d")!
+ ctx.scale(size/2048,size/2048)
+ const water=ctx.createLinearGradient(730,1430,1000,620)
+ ;["#0c283e","#17415a","#286478","#619099","#eeb28b"].forEach((v,i)=>water.addColorStop(i/4,v))
+ ctx.fillStyle=water;ctx.fillRect(0,0,2048,2048)
+ ctx.translate(1024,1024);ctx.rotate(-.54)
+ const glow=ctx.createRadialGradient(290,-275,0,290,-275,580)
+ glow.addColorStop(0,"#ffe4a5");glow.addColorStop(.4,"#ffad6cb3");glow.addColorStop(1,"#eb956100")
+ ctx.fillStyle=glow;ctx.fillRect(-930,-930,1860,1860)
+ let seed=832
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ for(let i=0;i<(small?8500:16500);i++){
+  const x=rand()*970-440,y=rand()*880-440
+  const lit=Math.abs(x-270)<rand()*132
+  ctx.globalAlpha=lit?rand()*.74:rand()*.26
+  ctx.fillStyle=lit?"#ffdf97":rand()<.5?"#9cd0db":"#0a293f"
+  ctx.fillRect(x,y,rand()*12+1,rand()*1.3+.65)
+ }
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ const sea=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshBasicMaterial({map}))
+ sea.rotation.x=-Math.PI/2;sea.position.y=-.78
+ return sea
+}
+
 export function buildCity(small:boolean){
  const group=new T.Group()
+ const water=harbour(small)
+ group.add(water)
  const batches=new Map<string,{mat:T.Matrix4;color:T.Color;district:number}[]>()
  let seed=6463,owner=-1,X=0,Z=0
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -66,7 +97,7 @@ export function buildCity(small:boolean){
  }
  function base(x:number,z:number,w:number,d:number){
   box(x,-.46,z,w,.78,d,"#688194")
-  box(x,-.075,z,w+.05,.12,d+.05,"#dbd4bf")
+  box(x,-.075,z,w+.05,.12,d+.05,"#bcae98")
  }
  base(0,-4.25,24,16)
  base(-1.6,9.1,20.8,5.8)
@@ -97,11 +128,9 @@ export function buildCity(small:boolean){
   const x=-11.6+i*.427
   if(Math.abs(Math.abs(x)-4)<1)continue
   if(i%2===0){tree(x,3.18,.67);if(x<8.63)tree(x,6.72,.62)}
-  if(i%5===0){disc(x,.37,3.48,.023,.7,steel);disc(x,.73,3.48,.058,.07,"#ffd984")}
+  if(i%5===0){disc(x,.37,3.48,.023,.7,steel);put("lamp",x,.73,3.48,.095,.12,.095,"#fff0b3")}
  }
  // Water ripples, marina pontoons and boats.
- box(0,-.84,0,120,.12,120,"#56aaba")
- for(let i=0;i<(small?210:620);i++)box(rand()*52-26,-.771,rand()*24-7,.04+rand()*.57,.01,.015+rand()*.04,rand()<.5?"#9ad5d8":"#438fa9")
  for(let i=0;i<5;i++){
   const x=-9.3+i*1.18
   box(x,-.59,12.73,.25,.34,1.97,"#b58b5a")
@@ -113,8 +142,8 @@ export function buildCity(small:boolean){
   const xx=j===0?k*3.6:(j===1?-17:17)+(rand()-.5)*2
   const zz=j===0?-18+rand()*2:k*2.2
   const h=.86+rand()**2*(j===0?5:2.5)
-  box(xx,h/2,zz,1.9,h,1.78,"#b5cbd3")
-  for(let i=.4;i<h;i+=.45)box(xx,i,zz,1.94,.16,1.82,"#8cabbf")
+  put("glass",xx,h/2,zz,1.9,h,1.78,"#8393aa")
+  for(let i=.4;i<h;i+=.45)box(xx,i,zz,1.94,.074,1.82,"#6d798b")
   box(xx,h+.11,zz,.74,.22,.85,"#d9e2e2")
   tree(xx+1.25,zz,1.12)
  }
@@ -126,6 +155,7 @@ export function buildCity(small:boolean){
    glass(x,.17+h/2,z,w,h,d)
    for(let i=.17;i<h+.1;i+=.69)box(x,i,z,w+.13,.09,d+.13,trim)
    box(x,.19+h,z,w+.2,.15,d+.2,trim)
+   put("lamp",x,.133+h,z,w+.04,.045,d+.045,"#ffda90")
    box(x,.29+h,z,w*.72,.055,d*.7,"#9caeb3")
    for(const j of [-1,1])box(x+j*w*.24,h+.39,z,.32,.17,.4,white)
  }
@@ -153,7 +183,7 @@ export function buildCity(small:boolean){
     }
    }
    disc(0,2.83,0,1.25,.22,steel)
-   put("dome",0,2.91,0,2.29,2.03,2.29,"#65badd")
+   put("dome",0,2.91,0,2.29,2.03,2.29,"#5c96ac")
    for(let i=0;i<10;i++)put("hoop",0,2.91,0,2.33,2.09,2.33,white,i*Math.PI/10)
    disc(0,3.93,0,.22,.09,white)
   }else if(id===1){
@@ -165,6 +195,7 @@ export function buildCity(small:boolean){
      for(const q of [-1,1])box(x+s*w/2,h/2+.28,z+q*d/2,.094,h+.27,.096,white)
      for(let i=1;i<=3;i++)box(x+s*w/2,h/2+.22,z+d*(i/4-.5),.053,h+.12,.038,stone)
     }
+    put("lamp",x,h+.1,z,w+.07,.049,d+.07,"#ffdb91")
     box(x,h+.19,z,w+.15,.135,d+.14,white)
     box(x,h+.31,z,w*.85,.15,d*.82,steel)
     for(let i=1.8;i<h;i+=1.87)box(x,i,z,w+.064,.073,d+.09,white)
@@ -245,7 +276,7 @@ export function buildCity(small:boolean){
     box(q*.587,.73,front+.21,.072,1.16,.11,bronze)
   }
   box(0,1.31,front+.23,1.47,.088,.66,stone)
-  box(0,1.257,front+.52,1.34,.03,.028,"#ffe3a6")
+  put("lamp",0,1.257,front+.52,1.34,.044,.028,"#ffe3a6")
   box(0,.108,front+.3,1.53,.19,.76,stone)
   owner=-1;X=0;Z=0
  }
@@ -255,7 +286,7 @@ export function buildCity(small:boolean){
  for(let j=0;j<18;j++)tree(5.6+rand()*2.5,7+rand()*4.2,1.08)
 
  const geometries:Record<string,T.BufferGeometry>={
-  box:new T.BoxGeometry(),tower:new T.BoxGeometry(),glass:new T.BoxGeometry(),
+  lamp:new T.BoxGeometry(),box:new T.BoxGeometry(),tower:new T.BoxGeometry(),glass:new T.BoxGeometry(),
   drum:new T.CylinderGeometry(.5,.5,1,48),round:new T.CylinderGeometry(.5,.5,1,32),
   shaft:new T.CylinderGeometry(.18,.58,1,24),spire:new T.CylinderGeometry(0,.5,1,4),
   leaf:new T.IcosahedronGeometry(.5,small?0:1),dome:new T.SphereGeometry(.5,30,12,0,tau,0,Math.PI/2),
@@ -265,7 +296,8 @@ export function buildCity(small:boolean){
  const meshes:T.InstancedMesh[]=[]
  for(const [kind,items] of batches){
   const map=kind==="tower"?maps[0]:["glass","drum"].includes(kind)?maps[1]:null
-  const material=new T.MeshStandardMaterial({map,roughness:map?.32:.78,metalness:map?.13:0,flatShading:kind==="leaf"})
+  const material=kind==="lamp"?new T.MeshBasicMaterial():new T.MeshStandardMaterial({
+    map,emissiveMap:map,emissive:map?"#ffcb88":"#000000",emissiveIntensity:.62,roughness:map?.32:.78,metalness:map?.13:0,flatShading:kind==="leaf"})
   const mesh=new T.InstancedMesh(geometries[kind],material,items.length)
   mesh.userData.items=items
   mesh.name=kind
@@ -280,11 +312,11 @@ export function buildCity(small:boolean){
   const start=new T.Vector3(a.x,1,a.z),end=new T.Vector3(b.x,1,b.z)
   const mid=start.clone().lerp(end,.5);mid.y=i===1?6:3.63;mid.z+=i===2?2.8:-1.8
   const curve=new T.QuadraticBezierCurve3(start,mid,end)
-  const trail=new T.Mesh(new T.TubeGeometry(curve,40,.022,4,false),new T.MeshBasicMaterial({color:"#98fcff",transparent:true,opacity:.8}))
+  const trail=new T.Mesh(new T.TubeGeometry(curve,40,.022,4,false),new T.MeshBasicMaterial({color:"#ffce82",transparent:true,opacity:.53}))
   group.add(trail)
   return {curve,trail}
  })
- const light=new T.Color("#44baff")
+ const light=new T.Color("#ffbf66")
  return {group,meshes,
   highlight(index:number){
    for(const mesh of meshes){
@@ -306,6 +338,7 @@ export function buildCity(small:boolean){
    for(const mesh of meshes){mesh.dispose();(mesh.material as T.Material).dispose()}
    Object.values(geometries).forEach(g=>g.dispose());maps.forEach(m=>m.dispose())
    for(const {trail} of curves){trail.material.dispose();trail.geometry.dispose()}
+   water.geometry.dispose();water.material.map?.dispose();water.material.dispose()
    balls.material.dispose();balls.geometry.dispose();balls.dispose()
   }
  }

@@ -122,8 +122,10 @@ function Districts(props:SceneProps){
    moving=t<1
   }
   const pitch=T.MathUtils.lerp(small?.695:.615,.055,p.focus)
-  const cx=T.MathUtils.lerp(small?.5:.655,.5,p.focus)
-  const cy=T.MathUtils.lerp(small?.65:.616,.5,p.focus)
+  // Reserve a little extra space for the hero and the west quay label on tablets.
+  const center=small?.5:T.MathUtils.mapLinear(T.MathUtils.clamp(w,1090,1440),1090,1440,.677,.655)
+  const cx=T.MathUtils.lerp(center,.5,p.focus)
+  const cy=T.MathUtils.lerp(small?.665:.616,.5,p.focus)
   const units=T.MathUtils.lerp(Math.max(small?31:43,w/h*(small?49:25.5))/p.zoom,1.21,p.focus)
   cam.near=a?Math.max(.1,55-units*1.02):.1
   cam.left=-units*cx;cam.right=units*(1-cx)
@@ -134,28 +136,28 @@ function Districts(props:SceneProps){
   if(running&&!reduced)clock.current+=Math.min(.12,delta)
   city.animate(clock.current)
   if(first.current||moving||!a){
-   const placed:{x:number;y:number}[]=[]
+   const placed:{x:number;y:number;radius:number}[]=[]
    for(const [i,d] of districts.entries()){
     const el=document.getElementById("pin-"+i)
     if(!el)continue
     const v=new T.Vector3(d.x,d.h,d.z).project(cam)
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2
-    const radius=w<1090?24:76
-    const obscured=placed.some(other=>Math.abs(x-other.x)<radius*1.9&&Math.abs(y-other.y)<44)
-    const outside=x<radius||x>w-radius||y<115||y>h-55||(!small&&x<w*.36&&y<h*.65)
+    const radius=w<1090?Math.max(24,7+d.label.length*2.7):15+d.label.length*3.65
+    const obscured=placed.some(other=>Math.abs(x-other.x)<radius+other.radius+1&&Math.abs(y-other.y)<44)
+    const outside=x<radius||x>w-radius||y<(small?Math.max(56,h*.345):68)||y>h-32||(!small&&x-radius<w*.35&&y<h*.63)
     el.style.left=x+"px";el.style.top=y+"px"
     el.style.visibility=a||obscured||outside?"hidden":"visible"
-    if(!obscured&&!outside)placed.push({x,y})
+    if(!obscured&&!outside)placed.push({x,y,radius})
    }
   }
   if(first.current){first.current=false;ready()}
   if(moving)invalidate()
  })
  return <>
-  <color attach="background" args={["#cfe2ed"]}/>
-  <fog attach="fog" args={["#ebf3f8",58,80]}/>
-  <hemisphereLight args={["#f4faff","#becddd",1.68]}/>
-  <directionalLight position={[-14,23,9]} intensity={2.15} color="#fff1d8" castShadow
+  <color attach="background" args={["#ebae85"]}/>
+  <fog attach="fog" args={["#ffc592",57,79]}/>
+  <hemisphereLight args={["#bdd9ff","#7185ad",1.44]}/>
+  <directionalLight position={[14,12,-6]} intensity={3.8} color="#ffce94" castShadow
     shadow-mapSize={[small?1024:2048,small?1024:2048]} shadow-camera-left={-20} shadow-camera-right={20}
     shadow-camera-top={20} shadow-camera-bottom={-20} shadow-camera-far={65} shadow-normalBias={.025} shadow-bias={-.00028}/>
   <primitive object={city.group} dispose={null}/>

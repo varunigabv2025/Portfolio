@@ -75,7 +75,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  const {item,index}=stops[position]
  const next=stops[position+1]
  const label=["","Welcome lobby","Projects","Skills","Experience","Education","Certifications","Hackathons","Rooftop lounge"][ch]
- const nextLabel=!next?"Return to campus":next.hall!==ch?chapters[next.hall].label+(ch===1?" · 10 exhibits":""):next.item.title
+ const nextLabel=!next?"Return to campus":next.hall!==ch?chapters[next.hall].label+(ch===1?" · 10 projects":""):next.item.title
  const unavailable=useCallback(()=>{fail(true);reveal()},[reveal])
  const onReady=useCallback(()=>{ready(true);reveal()},[reveal])
  useLayoutEffect(()=>{
@@ -90,12 +90,12 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
   resize.observe(region)
   return ()=>resize.disconnect()
  },[walk,position])
- const hero=ch===1?"Welcome to my museum":ch===8?"Rooftop lounge":item.title
+ const hero=ch===1?"Welcome to my world.":ch===8?"Rooftop lounge":item.title
  useLayoutEffect(()=>{
   if(reading){details.current?.showModal();details.current?.scrollTo(0,0)}
  },[reading])
  return <main className="museum">
- <div className="walk" tabIndex={0} aria-label="Museum tour. Scroll or use the arrow keys to walk between exhibits." ref={walk} onScroll={scroll} {...gesture}>
+ <div className="walk" tabIndex={0} aria-label="Campus tour. Scroll or use the arrow keys to walk between exhibits." ref={walk} onScroll={scroll} {...gesture}>
  <section className={"room room"+ch+(failed?" no3d":"")+(loaded?" rendered":"")+(entering?" entering":"")} aria-label={chapters[ch].room}>
  <div className="environment" aria-hidden="true">
  {!failed&&<Guard fail={unavailable}><Suspense fallback={null}>
@@ -108,7 +108,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  <div key={position} className="caption">
  <h1 tabIndex={-1}>{hero}</h1>
  {ch!==1&&ch!==8&&<strong>{item.caption}</strong>}
- <p>{ch===1?"I build AI tools and backend systems. All ten projects are in the next gallery, starting with ResearchMate AI.":item.detail}</p>
+ <p>{ch===1?"My ten projects are in the engineering tower. First up, see how ResearchMate AI traces an answer back to the page that supports it.":item.detail}</p>
  {ch===8?<Contact info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","View events"][ch]} <ArrowUpRight size={16}/></button>}
  </div>
  </div>
@@ -116,14 +116,14 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  <div className="stops" aria-hidden="true">{stops.map((_,i)=><div key={i}/>)}</div>
  </div>
  <footer className="wayfinding">
- <button className="expandMap" onClick={expandMap} aria-label="Campus map"><MapPin size={17}/>Gallery {two(ch-1)} / 08</button>
+ <button className="expandMap" onClick={expandMap} aria-label="Campus map"><MapPin size={17}/>Stop {two(ch-1)} / 08</button>
  <button className="continue" onClick={()=>next?step(1):home()}>
  <span>{next?<><span className="scrollHint">Scroll to</span><span className="swipeHint">Swipe up for</span></>:""}</span>
  <b>{nextLabel}</b>{next?<ArrowDown size={17}/>:<Map size={17}/>}</button>
  <div className="routeLine"><div style={{width:100*(position+1)/stops.length+"%"}}/></div>
  </footer>
  <dialog ref={details} className="detailsPage" aria-label={label+" details"} onClose={()=>{read(false);walk.current?.focus({preventScroll:true})}}>
- <div className="backBar"><button onClick={()=>details.current?.close()}><ArrowLeft size={18}/> Back to museum</button></div>
+ <div className="backBar"><button onClick={()=>details.current?.close()}><ArrowLeft size={18}/> Back to tour</button></div>
  {reading&&<section className="reading" id="read"><Content {...{ch,info,index,select}}/></section>}
  </dialog>
  </main>
@@ -202,7 +202,7 @@ export default function Home(){
  function skipFlight(){if(flight>=0)show(flight);if(crossing)reveal();cut(true)}
  const current=flight>=0?flight:ch
  return <>
- <header className={ch>0?"navigation visiting":"navigation"}>
+ <header className={quick?"navigation":"navigation visiting"}>
   <button className="wordmark" onClick={()=>go(0)} aria-label="Campus home"><span>{info.name?"VB":<Layers/>}</span>{info.name||"Portfolio"}</button>
   <nav className={menu?"chapters open":"chapters"} aria-label="Chapters">
    {chapters.map((c,i)=><a key={c.slug} href={"#"+c.slug} aria-current={current===i?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(i)}}}>{c.label}</a>)}
@@ -216,20 +216,19 @@ export default function Home(){
  </header>
  {quick&&<Overview info={info}/>}
  {(ch===0||crossing)&&<main className={crossing?"explorer crossing":"explorer"} aria-hidden={crossing}>
- <City seen={seen} expandMap={expandMap} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
+ <City seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
   <section className="intro">
    <small><i/>{person.role}</small>
    <h1 tabIndex={-1}>{info.name||"Engineering portfolio"}<em>.</em></h1>
    <p>I build AI tools and backend systems, from paper retrieval to concurrent job processing.</p>
-   <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore My World <ArrowRight size={18}/></button>
-   <button className="secondary" onClick={()=>go(-1)}>Quick Overview</button></div>
+   <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore My World <ArrowRight size={18}/></button></div>
    <Contact info={info}/>
   </section>
  </City>
  {flight>=0&&<div className="arrival"><span>Entering {chapters[flight].room.toLowerCase()}</span></div>}
  </main>}
  {ch>0&&<Room {...{follow,expandMap,paused}} home={()=>go(0)} reveal={reveal} key={entry} ch={ch} info={info} reduced={reduced} skip={skipFlight} instant={skip}/>}
- {!quick&&ch===0&&<footer className="rail"><span className="start">8 galleries · 10 projects</span><button className="expandMap" aria-label="Campus map" onClick={expandMap}><MapPin/>Campus map &amp; sound</button></footer>}
+ {!quick&&ch===0&&<footer className="rail"><span className="start">8 stops · 10 projects</span><button className="expandMap" aria-label="Expand campus map" onClick={expandMap}><MapPin/>Campus map</button></footer>}
  <dialog ref={map} className="campusMap" aria-labelledby="mapTitle">
   <div className="row"><h2 id="mapTitle">Campus map</h2><button aria-label="Close campus map" onClick={()=>map.current?.close()}><X/></button></div>
   <p>{current>0?"You’re in "+chapters[current].room:"Campus overview"} · {seen.length} of 8 explored</p>

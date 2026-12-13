@@ -6,7 +6,7 @@ import {chapters} from "./districts"
 import type {Exhibit} from "./exhibits"
 
 const tau=Math.PI*2
-const accents=["","#98e2fd","#ffb460","#57f4c7","#b9d8ff","#f9c98e","#ffda8b","#ff7e58","#fbbea1"]
+const accents=["","#ffd693","#ffb460","#57f4c7","#b9d8ff","#f9c98e","#ffda8b","#ff7e58","#fbbea1"]
 const floorColors=["","#adbabb","#576175","#3b5861","#baa38d","#9b6952","#ddb583","#48526c","#be926f"]
 function surface(w:number,h:number){
  const el=document.createElement("canvas")
@@ -23,7 +23,7 @@ export function displayTexture(ch:number,index:number,item:Exhibit){
  const accent=accents[ch],light=ch===6||ch===5
  const bg=ctx.createLinearGradient(0,0,1200,420)
  bg.addColorStop(0,light?"#f6edd9":"#081326")
- bg.addColorStop(1,["","#19527c","#523425","#0f585b","#284b72","#d4b999","#efe1bd","#7e2c41"][ch])
+ bg.addColorStop(1,["","#254459","#523425","#0f585b","#284b72","#d4b999","#efe1bd","#7e2c41"][ch])
  ctx.fillStyle=bg;ctx.fillRect(0,0,1200,630)
  ctx.strokeStyle=light?"#aa7944":"#ffffff47";ctx.lineWidth=2
  ctx.strokeRect(28,28,1144,574)
@@ -47,6 +47,24 @@ export function displayTexture(ch:number,index:number,item:Exhibit){
  ctx.font="32px Arial"
  ctx.fillStyle=light?"#6a4827":accent
  ctx.fillText(item.caption,82,y+(lines.length-1)*size*1.14+64,1010)
+ if(ch===1){
+  // Engraved campus skyline with the observatory, waterfront and engineering tower.
+  ctx.strokeStyle=accent;ctx.lineWidth=3
+  ctx.beginPath()
+  ctx.moveTo(30,542);ctx.lineTo(1170,542)
+  for(const [x,w,h] of [[85,90,53],[190,50,81],[254,65,46],[339,86,63],[691,76,74],[778,58,134],[847,67,181],[926,48,153],[992,109,62]]){
+   ctx.rect(x,542-h,w,h)
+   for(let y=552-h;y<542;y+=13){ctx.moveTo(x,y);ctx.lineTo(x+w,y)}
+  }
+  ctx.moveTo(880,361);ctx.lineTo(880,328)
+  ctx.rect(466,483,185,59);ctx.rect(449,501,218,9);ctx.rect(453,530,210,9)
+  for(const r of [28,61]){
+   ctx.moveTo(558-r,483);ctx.ellipse(558,483,r,62,0,Math.PI,tau)
+  }
+  ctx.stroke()
+  ctx.fillStyle=accent;ctx.beginPath();ctx.arc(1035,402,39,0,tau);ctx.fill()
+  return map
+ }
  ctx.lineWidth=1.9;ctx.strokeStyle=light?"#92502188":accent
  for(let i=0;i<28;i++){
    ctx.globalAlpha=.18+i*.018
@@ -60,22 +78,33 @@ export function displayTexture(ch:number,index:number,item:Exhibit){
  return map
 }
 
-function sceneSky(sunset:boolean){
+function sceneSky(roof:boolean){
  const {ctx,map}=surface(1536,640)
  const g=ctx.createLinearGradient(0,0,0,640)
- ;(sunset?["#6d91c6","#e7acac","#ffdfaa","#95a3b5"]:["#648cb4","#bcdff0","#f9e6cf","#98b8c3"]).forEach((c,i)=>g.addColorStop(i/3,c))
+ ;["#132947","#475779","#cd8070","#ffc986","#6a5f71"].forEach((v,i)=>g.addColorStop(i/4,v))
  ctx.fillStyle=g;ctx.fillRect(0,0,1536,640)
- ctx.fillStyle="#fff8cf";ctx.beginPath();ctx.arc(954,325,35,0,tau);ctx.fill()
- let n=332
- const r=()=> (n=n*16807%2147483647)/2147483647
+ const sx=roof?917:756,sy=roof?313:339
+ const glow=ctx.createRadialGradient(sx,sy,22,sx,sy,296)
+ glow.addColorStop(0,"#fff6b9");glow.addColorStop(.26,"#ffb958aa");glow.addColorStop(1,"#ff8c3700")
+ ctx.fillStyle=glow;ctx.fillRect(0,0,1536,640)
+ ctx.fillStyle="#fff5cb";ctx.beginPath();ctx.arc(sx,sy,26,0,tau);ctx.fill()
+ let seed=322
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ for(let i=0;i<80;i++){
+  ctx.fillStyle="rgba(255,227,187,"+rand()*.23+")"
+  ctx.beginPath();ctx.ellipse(rand()*1536,115+rand()*262,rand()*124,rand()*2.8,-.045,0,tau);ctx.fill()
+ }
  for(let layer=0;layer<3;layer++)for(let x=0;x<1536;){
-  const w=9+r()*42,h=80+r()*136+34*layer
-  ctx.fillStyle=["#acb6c7","#8093a9","#59748a"][layer]
-  ctx.fillRect(x,640-h+layer*28,w,h)
-  for(let j=x+3;j<x+w-3;j+=6)for(let k=650-h+layer*28;k<640;k+=9){
-   ctx.fillStyle=r()>.79?"#ffdda8":"#bdd5de99";ctx.fillRect(j,k,3,5)
+  const w=12+rand()*30,y=405+layer*32-rand()**2*112+(roof?38:0)
+  ctx.fillStyle=["#a36460","#664e5b","#243950"][layer]
+  ctx.fillRect(x,y,w,640-y)
+  ctx.fillRect(x+w*.17,y-6,w*.48,6)
+  if(rand()>.76)ctx.fillRect(x+w*.33,y-23,1.4,20)
+  ctx.fillStyle="#ffb68450";ctx.fillRect(x+(x<sx?w*.75:0),y,w*.25,640-y)
+  for(let j=x+3;j<x+w-3;j+=5)for(let k=y+5;k<640;k+=7){
+   ctx.fillStyle=rand()>.76?"#ffdc90":"#ffd4ad22";ctx.fillRect(j,k,2,3.6)
   }
-  x+=w+3
+  x+=w+rand()*5
  }
  return map
 }
@@ -236,7 +265,7 @@ export function createHall(ch:number,compact:boolean){
   })
  }
  else if(campus){
-  campus.group.position.set(1,-4.7,-11.3);campus.group.scale.setScalar(.68);campus.group.rotation.y=-.48
+  campus.group.position.set(1,-4.35,-11.3);campus.group.scale.setScalar(.68);campus.group.rotation.y=-.48
   root.add(campus.group)
   for(let x=-14;x<=14;x+=2)box(x,.59,-1.94,.055,1.16,.06,black)
   box(0,1.17,-1.94,29,.065,.076,gold)

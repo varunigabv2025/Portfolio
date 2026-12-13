@@ -71,7 +71,7 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
    const depth=small?Math.max(9.5,6.75/aspect-3.16):8.55
    positionDoors(doorway.current,t,x+1.2,3.76,depth+1.45)
    camera.position.set(x+state.yaw+approach*1.2,4.18+.14*approach,depth+3.7*approach)
-   camera.lookAt(x-state.yaw*.26,small?-2.1:1.45,-3.15)
+   camera.lookAt(x-state.yaw*.26,small?-.62:1.58,-3.15)
    return
   }
   const h=size.height,w=size.width
@@ -109,10 +109,10 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
  })
  const accent=ch===1?"#ffba67":ch===3?"#8affde":"#ffc58a"
  return <>
-  <color attach="background" args={[ch===8?"#f7bf94":"#c2d8e7"]}/>
-  <fog attach="fog" args={[ch===8?"#edc2ae":"#cfdae7",ch===8?12:19,ch===8?40:60]}/>
+  <color attach="background" args={[ch===8?"#fbaf7d":"#e2b498"]}/>
+  <fog attach="fog" args={[ch===8?"#815966":"#dfaf97",19,ch===8?48:60]}/>
   <hemisphereLight args={["#f7fbff","#e4c9a8",ch===2||ch===7?1.0:1.65]}/>
-  <directionalLight color="#ffe3ba" intensity={ch===8?2.25:1.5} position={[5,6,4]} castShadow
+  <directionalLight color={ch===8?"#ffbc83":"#ffe0ba"} intensity={ch===8?2.6:1.5} position={ch===8?[7,5,-5]:[5,6,4]} castShadow
     shadow-mapSize={[small?512:1024,small?512:1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={11} shadow-camera-bottom={-11} shadow-bias={-.0004} shadow-normalBias={.025}/>
   <pointLight position={[3.2,4.92,-.55]} intensity={ch===3?24:13} color={accent} distance={12}/>
   <pointLight position={[-2,3.9,2.55]} intensity={19} color={ch===7?"#f75c41":"#89c4ff"} distance={11}/>

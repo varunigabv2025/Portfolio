@@ -4,8 +4,8 @@ export const chapters = [
  {slug:"projects",label:"Projects",room:"Engineering exhibition",building:1},
  {slug:"skills",label:"Skills",room:"Technology lab",building:2},
  {slug:"experience",label:"Experience",room:"Professional workspace",building:5},
- {slug:"education",label:"Education",room:"Academic hall",building:4},
- {slug:"certifications",label:"Certifications",room:"Credential gallery",building:6},
+ {slug:"education",label:"Education",room:"University library",building:4},
+ {slug:"certifications",label:"Certifications",room:"Achievement gallery",building:6},
  {slug:"hackathons",label:"Hackathons",room:"Innovation arena",building:3},
  {slug:"contact",label:"Contact",room:"Rooftop lounge",building:7}
 ]

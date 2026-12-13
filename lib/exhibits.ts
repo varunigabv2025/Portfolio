@@ -50,3 +50,8 @@ export function exhibits(ch:number,info:Personal):Exhibit[]{
  default:return [{title:info.name||"Contact",caption:person.role,detail:info.linkedin?"Have a question about a project or an internship opportunity? Connect with me on LinkedIn.":"This edition includes public project links. Personal contact details are reserved for the private preview."}]
  }
 }
+
+export function swipeDirection(dx:number,dy:number){
+ if(Math.abs(dx)<50||Math.abs(dx)<1.7*Math.abs(dy))return 0
+ return dx<0?1:-1
+}

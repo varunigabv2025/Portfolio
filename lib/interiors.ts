@@ -179,7 +179,7 @@ export function createHall(ch:number,compact:boolean){
   if(ch===1){
     // Atrium with suspended rings, a fluted reception desk and a glass curtain wall.
     for(let i=0;i<3;i++)halo(2.5,5.56+i*.39,-1,4.1+i*1.75,"#ffeda9")
-    for(let i=0;i<15;i++)pendant(-2+random()*2.7,-3+random()*3,2.75+random()*3.3,.22)
+    for(let i=0;i<15;i++)pendant(-2.42+random()*2.7,-3+random()*3,2.75+random()*3.3,.22)
     frame(3.5,3.28,-3.4,6.2,3.25,walnut)
     for(let j=0;j<19;j++)box(6.98+j*.14,3.4,-3.6,.067,6.8,.31,oak)
     for(let i=0;i<48;i++)box(.91+i*.112,.61,-1.65,.078,1.1,.73,i%3===0?walnut:oak)

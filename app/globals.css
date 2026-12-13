@@ -44,7 +44,7 @@ header>*{pointer-events:auto}
 .viewport canvas{touch-action:none;cursor:grab}
 .mist{pointer-events:none;background:linear-gradient(90deg,#f7faff 0%,#f6fafffa 16%,#f2f8fff0 23%,#f4f9ffbd 30%,#f1f7ff42 40%,transparent 49%),linear-gradient(#eaf3fefa,#eff7ff85 12%,transparent 31%),linear-gradient(0deg,#cee1f330,transparent 18%)}
 .inside .mist{background:linear-gradient(#eff7ffff,#eff7ffab 10%,transparent 28%)}
-.map-toggle{display:none}
+
 .intro{position:absolute;top:43%;transform:translateY(-50%);left:4.65%;width:33.4%;max-width:565px;pointer-events:none}
 .intro small{font-size:clamp(10px,.86vw,14px);gap:12px;letter-spacing:.13em}
 .intro small i{width:30px;height:2px;background:var(--blue)}
@@ -77,9 +77,6 @@ header>*{pointer-events:auto}
 .plan button{position:absolute;transform:translate(-50%,-50%);width:29%;min-height:26px}
 .mini{left:4.65vw;padding:7px 7px 0;border-radius:16px}
 .mini .plan{width:158px;height:97px}
-.mini>div+div{font-size:12px;display:flex;align-items:center;gap:7px;font-weight:600;min-height:31px;padding:0 5px}
-.plan button i{width:11px;height:11px;background:#2867d9;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px #4057795c}
-.plan button:hover i,.plan button[aria-current] i{background:#f77d2b;box-shadow:0 0 0 4px #f6783847}
 .atlas{position:absolute;top:18%;right:4%;width:53%;height:68%;box-shadow:var(--shadow);border-radius:25px}
 .atlas button{flex-direction:column;font-size:13px;gap:5px;background:white;border-radius:12px;min-height:64px;box-shadow:var(--shadow)}
 .atlas button svg{color:var(--blue)}
@@ -177,13 +174,8 @@ dialog form button{background:var(--blue);width:42px;border-radius:10px;color:wh
  .intro .actions{justify-content:center;margin-top:14px}
  .primary,.secondary{height:41px;border-radius:10px}
  .social{display:none}
- .map-toggle{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:81px;background:#fffffff2;border-radius:24px;box-shadow:var(--shadow);min-height:35px;padding:0 14px;font-size:12px}
- .inside .map-toggle{left:12px;transform:none;top:119px;bottom:auto}
- .city .mini.showmap{display:block;left:50%;transform:translateX(-50%);bottom:121px}
- .city .mini.showmap .plan{width:220px;height:132px}
- .city.inside .mini.showmap{top:158px;bottom:auto;left:12px;transform:none}
- .city.inside .mini.showmap .plan{height:105px;width:162px}
- .city.inside .mini.showmap>div+div{display:none}
+
+
  .mist{background:linear-gradient(#f7fbff 9%,#f7fbfff5 28%,#f7fbffbf 36%,transparent 51%,transparent 83%,#edf7ff91)}
  .inside .mist{background:linear-gradient(#ecf6ffa3,transparent 28%)}
  .tools,.inside .tools{left:50%;transform:translateX(-50%);right:auto;bottom:max(15px,env(safe-area-inset-bottom))}
@@ -191,8 +183,6 @@ dialog form button{background:var(--blue);width:42px;border-radius:10px;color:wh
  .pin{transform:translate(-50%,calc(-100% - 9px));width:31px;height:31px;min-height:31px}
  .pin:before{height:10px}.pin:after{top:calc(100% + 6px);height:6px;width:6px}
  .inside .tools{display:none}
- .map-toggle[aria-expanded=true]{background:#1657da;color:white}
- .mini.showmap{z-index:3}
  .pin:focus-visible span{z-index:3}
  .intro .primary,.intro .secondary{padding:0 15px}
  .atlas,.flat.inside .atlas{width:94%;left:3%;top:45%;height:49%}
@@ -236,11 +226,11 @@ dialog form button{background:var(--blue);width:42px;border-radius:10px;color:wh
 .marks button{width:26px;padding:2px;min-height:38px}
 .marks button:before{content:"";width:100%;height:4px;border-radius:3px;background:#d3dfec}
 .marks button[aria-current]:before,.marks button:hover:before{background:#195edf}
-.skipMotion,.arrival span,.hold,.station{position:absolute;display:flex;align-items:center;justify-content:center;gap:12px;z-index:4;color:white;background:#091729e6;backdrop-filter:blur(14px);border:1px solid #ffffff52;border-radius:30px}
+.skipMotion,.arrival span,.hold{position:absolute;display:flex;align-items:center;justify-content:center;gap:12px;z-index:4;color:white;background:#091729e6;backdrop-filter:blur(14px);border:1px solid #ffffff52;border-radius:30px}
 .arrival{position:fixed;inset:var(--top) 0 var(--foot);pointer-events:none;background:linear-gradient(transparent 68%,#071326af)}
 .arrival span{bottom:7%;left:50%;transform:translateX(-50%);padding:9px 20px;font-size:14px;white-space:nowrap}
 .skipMotion{position:fixed;top:calc(var(--top) + 14px);right:3%;padding:0 16px;z-index:5}
-.skipMotion:hover,.station button:hover,.hold:hover{color:#a8e8ff}
+.skipMotion:hover,.hold:hover{color:#a8e8ff}
 .exhibition{padding:var(--top) 0 var(--foot)}
 .room{position:relative;isolation:isolate;height:calc(100svh - var(--top) - var(--foot));min-height:570px;overflow:hidden;background:linear-gradient(135deg,#1b334c,#386580)}
 .room2,.room7{background:#1e2032}.room6,.room5{background:#244b49}
@@ -260,12 +250,12 @@ dialog form button{background:var(--blue);width:42px;border-radius:10px;color:wh
 .discover:hover{color:#0058c6;background:#d7edff}
 .hold{right:3.2vw;bottom:24px;width:44px;height:44px}
 .hold svg{width:17px}
-.station{max-width:44%;bottom:26px;left:67%;transform:translateX(-50%);padding:2px;gap:6px}
-.station span{font:500 12px Consolas,monospace;white-space:nowrap;color:#b7d8fc;overflow:hidden;text-overflow:ellipsis}
-.station b{color:white;font:600 14px "Segoe UI",Arial,sans-serif;margin-left:12px}
-.station button{flex:none;color:white;min-width:42px;border-radius:28px}
-.station svg{width:19px}
-.station button:hover{background:#ffffff23}
+
+
+
+
+
+
 .reading,.overview{max-width:1320px;margin:auto;padding:65px 6% 82px}
 .reading{outline:none}
 .reading>p,.overview p{max-width:72ch}
@@ -335,7 +325,7 @@ h1[tabindex="-1"]:focus{outline:none}
  .intro .primary,.intro .secondary{padding:0 11px;font-size:12px;gap:6px;height:38px}
  .intro .actions{margin-top:10px}
  .mist{background:linear-gradient(#f7fbff 5%,#f8fbfff7 22%,#f7fbffd9 32%,transparent 48%)}
- .tools{bottom:10px}.map-toggle{bottom:67px}
+ .tools{bottom:10px}
  .progress{gap:6px}.marks button{width:14px;padding:1px}
  .progress b{font-size:10px}.rail button span,.rail .start{font-size:0}
  .rail button{gap:0}
@@ -351,9 +341,9 @@ h1[tabindex="-1"]:focus{outline:none}
  .shade{background:linear-gradient(0deg,#071425 7%,#071425f7 27%,#071425b8 44%,transparent 65%)}
  .discover,.script .links a{font-size:13px;min-height:40px;margin-top:7px;padding:0 13px}
  .script .links{gap:8px;flex-wrap:wrap;margin:5px 0}
- .station{bottom:14px;left:5%;transform:none;max-width:76%}
- .station span{font-size:10px}.station b{font-size:12px;margin-left:5px}
- .station button{min-width:35px}
+
+
+
  .hold{bottom:14px;right:5%}
  .reading,.overview{padding:34px 6% 72px}
  .overview{padding-top:98px}
@@ -368,9 +358,142 @@ h1[tabindex="-1"]:focus{outline:none}
 }
 @media(max-width:759px) and (max-height:735px){
  .intro{top:2.2%}.intro p,.intro .links{display:none}.intro h1{font-size:26px}
- .tools button{width:34px;min-height:31px}.map-toggle{bottom:51px;font-size:11px;min-height:29px}
+ .tools button{width:34px;min-height:31px}
 }
 @media(max-height:560px) and (orientation:landscape){
  .city .intro{top:5%;transform:none}.intro .links,.intro p,.mini,.hint{display:none}
  .intro h1{font-size:32px}.tools{bottom:8px}
 }
+
+/* The exhibit controller follows the display, independent of the tour footer. */
+.interactive .environment,.interactive canvas{touch-action:pan-y pinch-zoom}
+.station,.screenHint{
+ position:absolute;left:71.2%;transform:translateX(-50%);z-index:3;
+ border:1px solid #e5f5ff57;color:#fff;background:linear-gradient(155deg,#24384be8,#081629db 86%);
+ backdrop-filter:blur(18px) saturate(1.25);box-shadow:inset 0 1px #ffffff24,0 9px 27px #02081242;
+}
+.station{top:calc(43.5% + min(10.65vw,16.15%));width:min(46%,462px);padding:6px 8px 0;border-radius:22px}
+.transport{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:5px}
+.station button{min-height:44px;min-width:44px;color:white;font-size:13px;border-radius:15px;gap:3px}
+.station button:focus-visible{outline:2px solid #9ae3ff;outline-offset:-3px}
+.station button:active{background:#6897be55}
+.station svg{flex-shrink:0}
+.station .back{justify-self:start;padding:0 9px 0 5px}
+.station .forward{justify-self:end;padding:0 9px 0 14px;background:#e1f4ff;color:#0a223b;box-shadow:inset 0 1px #fff}
+.station .counter{font:600 14px Consolas,monospace;white-space:nowrap}
+.counter span{color:#c6dcec;font-weight:400}
+.positions{position:relative;display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.positions::-webkit-scrollbar{display:none}
+.positions button{flex:1 0 44px;max-width:48px}
+.positions{justify-content:center}
+.station{container-type:inline-size}
+@container(max-width:439px){
+ .positions:has(button:nth-child(10)){display:grid;grid-template-columns:repeat(5,1fr)}
+ .positions:has(button:nth-child(10)) button{max-width:none}
+}
+@container(max-width:351px){
+ .positions:has(button:nth-child(8):last-child){display:grid;grid-template-columns:repeat(4,1fr)}
+ .positions:has(button:nth-child(8):last-child) button{max-width:none}
+}
+.positions i{display:block;border-radius:6px;background:#aec6d9;width:7px;height:7px;transition:width .28s,background .28s,box-shadow .28s}
+.positions [aria-current] i{width:27px;background:#96e6ff;box-shadow:0 0 12px #64cdff8f}
+.station .upcoming{display:flex;width:100%;gap:9px;border-radius:0 0 14px 14px;border-top:1px solid #ffffff2b;font-size:13px;padding:5px 6px}
+.upcoming span{color:#b9d9ee;font-weight:500;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.upcoming b{text-align:left;font-weight:600;line-height:1.24}
+@media(hover:hover){
+ .station button:hover{background:#ffffff19}
+ .station .forward:hover{background:#abe7ff}
+ .positions button:hover i{background:white}
+}
+.screenHint{pointer-events:none;display:flex;align-items:center;top:calc(38% - min(10.65vw,16.15%));transform:translate(-50%,-100%);padding:8px 14px;border-radius:28px;font-size:13px;font-weight:600;white-space:pre}
+.screenHint svg{margin-right:10px;transform:rotate(-12deg)}
+.screenHint span{margin-right:.28em}
+.screenHint:before{content:"";position:absolute;left:23px;top:42%;height:16px;width:16px;border:1px solid #b2e7ff;border-radius:50%;opacity:0}
+.touchHint{display:none}
+@media(pointer:coarse),(max-width:759px){.touchHint{display:inline}.mouseHint{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .screenHint:not(.still) svg{animation:tapScreen 2.4s ease 3}
+ .screenHint:not(.still):before{animation:touchWave 2.4s ease 3}
+}
+@keyframes tapScreen{0%,45%,100%{transform:rotate(-12deg)}22%{transform:translateY(3px) scale(.86)}}
+@keyframes touchWave{0%,20%{transform:translate(-50%,-50%) scale(.3);opacity:0}23%{opacity:.86}60%,100%{transform:translate(-50%,-50%) scale(1.88);opacity:0}}
+@media(max-width:1000px){
+ .station button{font-size:12px}.station .forward{padding:0 5px 0 9px}
+ .station .counter{font-size:12px}
+ .station .back{padding:0 5px}
+}
+@media(max-width:759px){
+ .room.interactive{--stage:clamp(226px,31svh,310px);height:auto;min-height:calc(100svh - var(--top) - var(--foot));display:flex;flex-direction:column;padding-top:var(--stage);background:#071425}
+ .room.interactive:is(.room1,.room4,.room5){--stage:clamp(258px,36svh,340px)}
+ .interactive .environment{height:calc(var(--stage) + 100px)}
+ .interactive .shade{background:linear-gradient(transparent calc(var(--stage) - 12px),#071425 calc(var(--stage) + 96px))}
+ .screenHint{top:9px;left:50%;transform:translateX(-50%);padding:5px 12px;font-size:12px}
+ .station{position:relative;top:auto;left:auto;transform:none;width:min(94%,462px);margin:0 auto;order:1;padding:5px 6px 0}
+ .interactive .script{position:relative;top:auto;bottom:auto;left:auto;width:100%;padding:14px 6% 22px;order:2}
+ .interactive .hold{top:4px;bottom:auto;right:8px}
+ .interactive .discover{min-height:44px}
+ .station .upcoming{font-size:12px}
+}
+@media(max-width:390px){
+ .station button{font-size:11.5px}
+ .transport{gap:2px}
+ .station .counter{font-size:11px}
+}
+@media(max-height:580px) and (min-width:760px){
+ .room.interactive{min-height:530px}
+ .interactive .script h1{margin:8px 0 14px;font-size:40px}
+ .interactive .script p{font-size:15px}
+ .interactive .station{top:57.5%}
+}
+
+.room.entering .script,.room.entering .hold{visibility:hidden}
+.room.entering .shade{opacity:0}
+.room.entering .environment{pointer-events:none}
+.room .shade{transition:opacity .4s}
+@media(prefers-reduced-motion:no-preference){
+ .room:not(.entering) .script,.room:not(.entering) .station{animation:revealExhibit .28s ease-out both}
+ @keyframes revealExhibit{from{opacity:0}to{opacity:1}}
+}
+
+/* Shared map for the campus, fallback and room navigation. */
+.mini .plan{width:168px;height:144px}
+.mini .plan button{min-height:44px;width:44px;border-radius:12px;color:#1b5187}
+.mini .plan button:hover,.mini .plan button:focus-visible{background:white}
+.mini .enlarge{display:flex;width:100%;font-size:12px;color:var(--ink);min-height:44px;justify-content:space-between;padding:0 7px}
+.mini .enlarge:hover{color:var(--blue)}
+.plan .visited{position:absolute;right:0;top:1px;display:grid;place-items:center;border-radius:50%;background:#096952;color:white;height:16px;width:16px}
+.plan .visited svg{color:white;stroke-width:3}
+.plan button[aria-current=location],.plan button[aria-current=location]>svg{color:white;background:#154caa}
+.campusMap .atlas{position:relative;inset:auto;width:100%;height:clamp(250px,45vh,380px);box-shadow:none;border-radius:14px}
+.campusMap .atlas button{padding:4px 0;overflow-wrap:anywhere}
+.campusMap .legend{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:14px}
+.legend svg{color:#1554b9}.legend svg+svg{margin-left:12px;color:#096952}
+.rail button,.tools button,.menu,.ask,.navigation .right>button,.navigation .resume,.mode,.discover,.choices button,.directory button,.steps button,.chips button,.overview nav a,.pin,.intro .actions button,dialog .row button{min-height:44px;min-width:44px}
+.rail .marks button{width:44px;padding:3px}
+.progress{gap:12px;width:max-content;white-space:nowrap}
+.crossing .city{z-index:4;pointer-events:none}
+.city.inside .viewport{pointer-events:none}
+.room.entering .environment{transition:none}
+
+.progress button[aria-pressed=true]{color:#1052c6}
+.progress button:hover{color:#1657da}
+.rail .sound,.rail .expandMap{gap:5px}
+@media(max-width:1320px){
+ .marks{display:none}
+}
+@media(max-width:960px){
+ .progress button span,.rail>button span{display:none}
+ .rail>button{gap:0}
+}
+@media(max-width:759px){
+ .navigation{gap:4px;padding:0 2%}
+ .navigation .right{gap:4px}
+ .navigation .right>.mode{padding:0 7px;font-size:11px;gap:4px}
+ .rail{padding:0 2%}.progress{gap:5px}
+ .campusMap{padding:14px;width:96vw}
+ .campusMap .atlas button{font-size:10.5px;width:31%}
+ .plan .visited{width:14px;height:14px}
+ .pin{height:44px;width:44px}
+}
+@media(max-width:350px){.navigation .resume{display:none}.progress b{display:none}}
+@media(max-height:804px){.mini{display:none}}

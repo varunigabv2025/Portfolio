@@ -1,9 +1,11 @@
 "use client"
 import {useCallback,useEffect,useRef,useMemo,useState,lazy,Suspense} from "react"
-import {ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
-import {City,Guard,supportsWebGL} from "../components/City"
+import {Check,MapPin,ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
+import {Sound} from "../components/Sound"
+import {MapPlan,City,Guard,supportsWebGL} from "../components/City"
 import Assistant from "../components/Navigation"
 import Exhibition,{RecordList} from "../components/Exhibition"
+import ExhibitNavigation,{useExhibitControls} from "../components/ExhibitNavigation"
 import Skills from "../components/Skills"
 import {chapters,chapterFor,startView,privateReview,type Personal} from "../lib/districts"
 import {exhibits,subjects,events,credentialTopics} from "../lib/exhibits"
@@ -59,14 +61,16 @@ function Overview({info}:{info:Personal}){
  </section>)}
  </main>
 }
-function Room({ch,info,reduced,skip,instant}:{ch:number;info:Personal;reduced:boolean;skip:()=>void;instant:boolean}){
- const [index,select]=useState(0),[pause,hold]=useState(false),[failed,fail]=useState(()=>!supportsWebGL())
+function Room({ch,info,reduced,skip,instant,reveal}:{reveal:()=>void;ch:number;info:Personal;reduced:boolean;skip:()=>void;instant:boolean}){
+ const [pause,hold]=useState(false),[failed,fail]=useState(()=>!supportsWebGL())
  const [visible,see]=useState(true),[loaded,ready]=useState(false)
  const scene=useRef<HTMLElement>(null)
- const list=useMemo(()=>exhibits(ch,info),[ch,info]),item=list[index]||list[0]
- const next=useCallback(()=>select(i=>(i+1)%list.length),[list.length])
- const unavailable=useCallback(()=>fail(true),[])
- const onReady=useCallback(()=>ready(true),[])
+ const list=useMemo(()=>exhibits(ch,info),[ch,info])
+ const {index,select,step,swipe,hint}=useExhibitControls(scene,list.length)
+ const item=list[index]||list[0]
+ const unavailable=useCallback(()=>{fail(true);reveal()},[reveal])
+ const onReady=useCallback(()=>{ready(true);reveal()},[reveal])
+ const entering=!instant&&!failed&&!reduced
  useEffect(()=>{
   const observer=new IntersectionObserver(([entry])=>see(entry.isIntersecting))
   observer.observe(scene.current!)
@@ -78,23 +82,21 @@ function Room({ch,info,reduced,skip,instant}:{ch:number;info:Personal;reduced:bo
   section?.scrollIntoView({behavior:reduced?"instant":"smooth"})
  }
  return <main className="exhibition">
- <section ref={scene} className={"room room"+ch+(loaded?" rendered":"")} aria-label={chapters[ch].room}>
- <div className="environment" aria-hidden="true">
+ <section ref={scene} className={"room room"+ch+(list.length>1?" interactive":"")+(loaded?" rendered":"")+(entering?" entering":"")} aria-label={chapters[ch].room}>
+ <div className="environment" {...swipe} aria-hidden="true">
  {!failed&&<Guard fail={unavailable}><Suspense fallback={null}>
- <Interior skip={instant} {...{ch,item,index,next,onReady,unavailable}} quiet={reduced||pause||!visible} />
+ <Interior skip={!entering} arrived={skip} interactive={list.length>1} {...{ch,item,index,step,onReady,unavailable}} quiet={reduced||pause||!visible} />
  </Suspense></Guard>}
  </div>
  <div className="shade"/>
- <div className="script">
+ <div className="script" inert={entering}>
  <small>Chapter {two(ch)} <i/> {chapters[ch].label}</small>
  <h1 tabIndex={-1}>{chapters[ch].room}<em>.</em></h1>
  <div aria-live="polite"><h2>{item.title}</h2><p>{item.detail}</p></div>
  {ch===8?<Contact info={info}/>:<button className="discover" onClick={detail}>{["","My background","Browse all projects","Explore skill graph","Read experience","Academic journey","Inspect credential","View events"][ch]} <ArrowDown size={17}/></button>}
  {failed&&<p>3D unavailable · Reading view</p>}
  </div>
- {list.length>1&&<div className="station"><button aria-label="Previous exhibit" onClick={()=>select((index+list.length-1)%list.length)}><ChevronLeft/></button>
- <span>{two(index)} / {String(list.length).padStart(2,"0")} <b>{item.title}</b></span>
- <button aria-label="Next exhibit" onClick={next}><ChevronRight/></button></div>}
+ {!entering&&list.length>1&&<ExhibitNavigation {...{ch,list,index,step,select}} hint={loaded&&!entering&&!failed&&hint} quiet={pause||reduced}/>}
  {!reduced&&!failed&&<button className="hold" aria-label={pause?"Play motion":"Pause motion"} onClick={()=>{hold(!pause);skip()}}>{pause?<Play/>:<Pause/>}</button>}
  </section>
  <section id="read" className="reading" tabIndex={-1}>
@@ -105,23 +107,36 @@ function Room({ch,info,reduced,skip,instant}:{ch:number;info:Personal;reduced:bo
 export default function Home(){
  const [ch,chapter]=useState(0),[menu,expand]=useState(false),[mounted,mount]=useState(false)
  const [view,change]=useState(startView),[info,personalize]=useState<Personal>({})
- const [flight,fly]=useState(-1),[reduced,reduce]=useState(true),[skip,cut]=useState(false)
+ const [flight,fly]=useState(-1),[reduced,reduce]=useState(true),[skip,cut]=useState(true)
  const timer=useRef<number>(0),after=useRef<number>(0),trigger=useRef<HTMLButtonElement>(null)
+ const [crossing,cross]=useState(false)
+ const reveal=useCallback(()=>{cross(false);change(startView)},[])
  const quick=ch<0
- const show=useCallback((n:number)=>{
+ const map=useRef<HTMLDialogElement>(null)
+ const [seen,remember]=useState<number[]>([])
+ const visited=useRef<number[]>([])
+ function expandMap(){map.current?.showModal()}
+ const show=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);clearTimeout(after.current)
-  chapter(n);fly(-1);change(startView);expand(false)
+  if(n>0&&!visited.current.includes(chapters[n].building)){
+   visited.current=[...visited.current,chapters[n].building]
+   remember(visited.current)
+   try{sessionStorage.setItem("tour.visits",JSON.stringify(visited.current))}catch{/* Memory fallback */}
+  }
+  chapter(n);fly(-1);cross(walk);if(!walk)change(startView);expand(false)
   window.scrollTo({top:0,behavior:"instant"})
-  if(n>0){cut(false);after.current=window.setTimeout(()=>cut(true),1300)}
+  cut(!walk)
+  if(walk)after.current=window.setTimeout(()=>{cut(true);reveal()},4200)
   requestAnimationFrame(()=>document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true}))
- },[])
- const go=useCallback((n:number)=>{
+ },[reveal])
+ const go=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);expand(false)
   const hash=n<0?"overview":chapters[n].slug
   if(location.hash!=="#"+hash)history.pushState(null,"","#"+hash)
-  if(n>0&&ch===0&&!reduced&&document.querySelector(".city.live")){
+  if(walk&&n>0&&ch===0&&!reduced&&document.querySelector(".city.live")){
+   void import("../components/Interior")
    change({...startView,active:chapters[n].building});fly(n)
-   timer.current=window.setTimeout(()=>show(n),1090)
+   timer.current=window.setTimeout(()=>show(n,true),1050)
   }else show(n)
  },[ch,reduced,show])
  useEffect(()=>{
@@ -133,6 +148,13 @@ export default function Home(){
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
   const motion=()=>reduce(mq.matches)
   const init=requestAnimationFrame(()=>{
+   try{
+    const saved=JSON.parse(sessionStorage.getItem("tour.visits")||"[]")
+    if(Array.isArray(saved)){
+     visited.current=Array.from(new Set<number>(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<8)))
+     remember(visited.current)
+    }
+   }catch{/* Storage is optional */}
    const data=privateReview()
    personalize(data);if(data.name)document.title=data.name+" · "+person.role
    motion();route();mount(true)
@@ -148,7 +170,7 @@ export default function Home(){
   document.addEventListener("keydown",key)
   return ()=>document.removeEventListener("keydown",key)
  },[menu,go])
- function skipFlight(){if(flight>=0)show(flight);cut(true)}
+ function skipFlight(){if(flight>=0)show(flight);if(crossing)reveal();cut(true)}
  const current=flight>=0?flight:ch
  return <>
  <header className="navigation">
@@ -163,27 +185,39 @@ export default function Home(){
    <button className="menu" ref={trigger} onClick={()=>expand(!menu)} aria-expanded={menu} aria-label="Navigation">{menu?<X/>:<Menu/>}</button>
   </div>
  </header>
- {quick?<Overview info={info}/>:ch===0?<main className="explorer">
- <City mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i))}>
+ {quick&&<Overview info={info}/>}
+ {(ch===0||crossing)&&<main className={crossing?"explorer crossing":"explorer"} aria-hidden={crossing}>
+ <City seen={seen} expandMap={expandMap} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
   <section className="intro">
    <small><i/>{person.role}</small>
    <h1 tabIndex={-1}>{info.name||"Engineering portfolio"}<em>.</em></h1>
    <p>I build AI tools and backend systems, from paper retrieval to concurrent job processing.</p>
-   <div className="actions"><button className="primary" onClick={()=>go(1)}>Explore My World <ArrowRight size={18}/></button>
+   <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore My World <ArrowRight size={18}/></button>
    <button className="secondary" onClick={()=>go(-1)}>Quick Overview</button></div>
    <Contact info={info}/>
   </section>
  </City>
  {flight>=0&&<div className="arrival"><span>Entering {chapters[flight].room.toLowerCase()}</span></div>}
- </main>:<Room key={ch} ch={ch} info={info} reduced={reduced} skip={skipFlight} instant={skip}/>}
+ </main>}
+ {ch>0&&<Room reveal={reveal} key={ch} ch={ch} info={info} reduced={reduced} skip={skipFlight} instant={skip}/>}
  {!quick&&<footer className="rail">
   {current>0?<button onClick={()=>go(current-1)} aria-label="Previous chapter"><ArrowLeft/><span>Previous chapter</span></button>:<span className="start">Campus arrival</span>}
-  <div className="progress"><button onClick={()=>go(0)} aria-label="Return to campus"><Map/><span>Return to campus</span></button>
+  <div className="progress">
+   <Sound chapter={ch} entering={ch>0&&!skip&&!reduced&&!crossing}/>
+   <button className="expandMap" aria-label="Campus map" title="Campus map" onClick={expandMap}><MapPin/><span>Map</span></button>
+   <button onClick={()=>go(0)} aria-label="Return to campus"><Map/><span>Return to campus</span></button>
    <div className="marks">{chapters.map((c,i)=><button key={c.slug} onClick={()=>go(i)} aria-label={"Chapter "+(i+1)+" · "+c.label} aria-current={i===current?"step":undefined} />)}</div>
    <b>{two(current)} / 09</b>
   </div>
   <button onClick={()=>go((current+1)%9)} aria-label={current===8?"Finish tour":"Next chapter"}><span>{current===8?"Finish tour":"Next chapter"}</span>{current!==8&&<strong>{chapters[current+1].label}</strong>}<ArrowRight/></button>
  </footer>}
- {!reduced&&(flight>=0||ch>0&&!skip)&&<button className="skipMotion" onClick={skipFlight}><SkipForward size={15}/>Skip transition</button>}
+ <dialog ref={map} className="campusMap" aria-labelledby="mapTitle">
+  <div className="row"><h2 id="mapTitle">Campus map</h2><button aria-label="Close campus map" onClick={()=>map.current?.close()}><X/></button></div>
+  <p>{current>0?"You’re in "+chapters[current].room:"Campus overview"} · {seen.length} of 8 explored</p>
+  <MapPlan large active={current>0?chapters[current].building:-1} seen={seen}
+    visit={i=>{map.current?.close();go(chapterFor(i),true)}}/>
+  <div className="legend"><MapPin size={16}/> Current location <Check size={16}/> Visited</div>
+ </dialog>
+ {!reduced&&(flight>=0||ch>0&&!skip)&&<button className="skipMotion" onClick={skipFlight}><SkipForward size={15}/>Skip animation</button>}
  </>
 }

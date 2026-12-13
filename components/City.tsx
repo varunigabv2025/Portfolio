@@ -1,6 +1,6 @@
 "use client"
 import {Component,lazy,Suspense,useCallback,useEffect,useState,type ReactNode} from "react"
-import {DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send,Plus,Minus,RotateCcw,RotateCw,Scan,Pause,Play,Mouse,Map as MapIcon} from "lucide-react"
+import {DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send,Plus,Minus,RotateCcw,RotateCw,Scan,Pause,Play,Mouse,Check,Maximize2} from "lucide-react"
 import {districts,startView,clampZoom,type CameraView} from "../lib/districts"
 const Scene=lazy(()=>import("./Scene"))
 export const icons=[DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send]
@@ -19,25 +19,24 @@ export class Guard extends Component<{children:ReactNode;fail:()=>void}>{
  componentDidCatch(){this.props.fail()}
  render(){return this.state.failed?null:this.props.children}
 }
-type Select={active:number;visit:(i:number)=>void}
-export function MapPlan({active,visit,large=false}:Select&{large?:boolean}){
+type Select={seen:number[];active:number;visit:(i:number)=>void}
+export function MapPlan({active,visit,seen,large=false}:Select&{large?:boolean}){
  return <div className={large?"plan atlas":"plan"} aria-label={large?"District map":"Mini-map"} role="group">
  <svg viewBox="0 0 300 225" preserveAspectRatio="none" aria-hidden="true">
  <rect width="300" height="225" fill="#b7ddea"/>
  <path d="M5 4H295V144H5ZM5 165H244V220H5Z" fill="#e4ede3"/>
  <path d="M100 0V225M200 0V225M0 75H300" stroke="white" strokeWidth="9"/>
- {districts.map((d,i)=><rect key={i} rx="5" x={150+d.x*12-30} y={109+d.z*9-16} width="60" height="32" fill={i===active?"#a6bff8":"#c7d4d4"}/>)}
+ {districts.map((d,i)=><rect key={i} rx="5" x={120+Math.sign(d.x)*96} y={96.5+Math.sign(d.z)*72} width="60" height="32" fill={i===active?"#a6bff8":"#c7d4d4"}/>)}
  </svg>
- {districts.map((d,i)=>{const Icon=icons[i];return <button key={i} style={{left:50+d.x*4+"%",top:(109+d.z*9)/2.25+"%"}} aria-current={i===active?"location":undefined} aria-label={"Map · "+d.title} title={d.title} onClick={()=>visit(i)}>{large?<><Icon size={22}/>{d.label}</>:<i/>}</button>})}
+ {districts.map((d,i)=>{const Icon=icons[i];return <button key={i} style={{left:50+Math.sign(d.x)*32+"%",top:50+Math.sign(d.z)*32+"%"}} data-seen={seen.includes(i)} aria-current={i===active?"location":undefined} aria-label={"Map · "+d.title+(seen.includes(i)?" · visited":"")} title={d.label+(seen.includes(i)?" · visited":"")} onClick={()=>visit(i)}><Icon size={large?22:17}/>{large&&d.label}{seen.includes(i)&&<span className="visited"><Check size={11}/></span>}</button>})}
  </div>
 }
-export function City({view,change,visit,children,mounted}:{mounted:boolean;view:CameraView;change:(v:CameraView)=>void;visit:(n:number)=>void;children:ReactNode}){
+export function City({view,change,visit,children,mounted,seen,expandMap}:{seen:number[];expandMap:()=>void;mounted:boolean;view:CameraView;change:(v:CameraView)=>void;visit:(n:number)=>void;children:ReactNode}){
  const [mode,set]=useState<"init"|"3d"|"map">("init"),[live,show]=useState(false)
  const [hover,highlight]=useState(-1),[running,run]=useState(true),[reduced,reduce]=useState(false)
  const fallback=useCallback(()=>{set("map");show(false)},[])
  const ready=useCallback(()=>show(true),[])
  const active=view.active
- const [mapped,openMap]=useState(false)
  useEffect(()=>{
   if(!mounted)return
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
@@ -53,16 +52,18 @@ export function City({view,change,visit,children,mounted}:{mounted:boolean;view:
    {mode==="3d"&&<Guard fail={fallback}><Suspense fallback={null}><Scene {...{view,change,visit,hover,highlight,ready,running,reduced,fallback}}/></Suspense></Guard>}
   </div>
   <div className="mist"/>
-  {!live&&<MapPlan active={active} visit={visit} large/>}
+  {!live&&<MapPlan active={active} visit={visit} seen={seen} large/>}
   {active<0&&children}
   <div className="pins" hidden={!live||active>=0}>{districts.map((d,i)=>{
    const Icon=icons[i]
    return <button id={"pin-"+i} className={"pin"+(hover===i?" lit":"")} key={i} aria-label={d.label+" · "+d.title} title={d.title}
      onFocus={()=>highlight(i)} onBlur={()=>highlight(-1)} onPointerEnter={()=>highlight(i)} onPointerLeave={()=>highlight(-1)}
-     onClick={()=>{openMap(false);highlight(-1);visit(i)}}><Icon size={16}/><span>{d.label}</span></button>
+     onClick={()=>{highlight(-1);visit(i)}}><Icon size={16}/><span>{d.label}</span></button>
   })}</div>
-  {live&&active<0&&<><button className="map-toggle" aria-label={mapped?"Close district map":"Open district map"} aria-expanded={mapped} onClick={()=>openMap(!mapped)}><MapIcon size={15}/>{mapped?"Close map":"District map"}</button>
-  <div className={"mini "+(mapped?"showmap":"")}><MapPlan active={active} visit={i=>{openMap(false);visit(i)}}/><div><MapIcon size={14}/>{districts[active]?.label||"Campus overview"}</div></div>
+  {live&&active<0&&<><div className="mini">
+   <MapPlan active={hover} visit={visit} seen={seen}/>
+   <button className="enlarge" onClick={expandMap} aria-label="Expand campus map">{seen.length} of 8 explored <Maximize2 size={14}/></button>
+  </div>
   <div className="tools" role="group" aria-label="Campus controls">
    <button title="Rotate left" aria-label="Rotate left" onClick={()=>rotate(-1)}><RotateCcw/></button>
    <button title="Rotate right" aria-label="Rotate right" onClick={()=>rotate(1)}><RotateCw/></button>

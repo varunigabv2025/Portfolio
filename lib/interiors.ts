@@ -1,3 +1,4 @@
+import {all} from "./profile"
 import * as T from "three"
 import {Reflector} from "three/examples/jsm/objects/Reflector.js"
 import {buildCity} from "./architecture"
@@ -128,18 +129,113 @@ export function createHall(ch:number,compact:boolean){
  sky.position.set(0,7,-40);root.add(sky)
  const material=new T.MeshStandardMaterial({vertexColors:false,roughness:.65})
  const bright=new T.MeshBasicMaterial()
- const floor=new Reflector(new T.PlaneGeometry(30,roof?13:28),{color:floorColors[ch],textureWidth:compact?320:640,textureHeight:compact?240:390,multisample:0,clipBias:.001})
- floor.rotation.x=-Math.PI/2;floor.position.set(0,0,roof?4.4:0)
+ const span=ch===2?112:30
+ const floor=new Reflector(new T.PlaneGeometry(span,roof?13:28),{color:floorColors[ch],textureWidth:compact?320:640,textureHeight:compact?240:390,multisample:0,clipBias:.001})
+ floor.rotation.x=-Math.PI/2;floor.position.set(ch===2?36:0,0,roof?4.4:0)
  root.add(floor)
- const tile=new T.Mesh(new T.PlaneGeometry(30,roof?13:28),new T.MeshStandardMaterial({color:floorColors[ch],transparent:true,opacity:compact?.86:.73,roughness:.67}))
+ const tile=new T.Mesh(new T.PlaneGeometry(span,roof?13:28),new T.MeshStandardMaterial({color:floorColors[ch],transparent:true,opacity:compact?.86:.73,roughness:.67}))
  tile.receiveShadow=true;tile.rotation.x=-Math.PI/2;tile.position.copy(floor.position);tile.position.y=.013
  root.add(tile)
- for(let j=-11;j<=11;j++){
+ for(let j=-11;j<=(ch===2?62:11);j++){
   box(j*1.42,.02,roof?4.4:0,.012,.006,roof?13:28,"#6a7278")
-  if(!roof||j>=-1)box(0,.02,j*1.42,30,.006,.012,"#6a7278")
+  if(j<=11&&(!roof||j>=-1))box(ch===2?36:0,.02,j*1.42,span,.006,.012,"#6a7278")
  }
  const campus=roof?buildCity(true):null
- if(campus){
+ // A single colonnade, with ten physical exhibits spaced eight units apart.
+ // The camera travels along X so the neighbouring plinths remain in view.
+ const plaques:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[]=[]
+ if(ch===2){
+  box(36,4,-6,112,9,.3,"#142232")
+  box(36,8,0,112,.28,26,"#0e1924")
+  const brass="#d5a35c",ivory="#fff1ce",navy="#172737",blue="#58c1d6"
+  const colors=["#ffd690","#89e7cc","#85caff","#6cdfc3","#ffc795","#9ae4e1","#ffe099","#ffbe71","#b2c9ff","#90dcfd"]
+  all.forEach((project,i)=>{
+   const center=i*8,ink=colors[i]
+   const cube=(x:number,y:number,z:number,w:number,h:number,d:number,c=ivory,rz=0,ry=0)=>piece("cube",x+center,y,z,w,h,d,c,0,ry,rz)
+   const dot=(x:number,y:number,z:number,d:number,c=ink)=>piece("sphere",x+center,y,z,d,d,d,c)
+   const link=(x:number,y:number,u:number,v:number,z:number,c=brass)=>cube((x+u)/2,(y+v)/2,z,Math.hypot(x-u,y-v),.065,.065,c,Math.atan2(v-y,u-x))
+   const hoop=(x:number,y:number,z:number,w:number,c=ink)=>piece("ring",center+x,y,z,w,w,w,c)
+   for(let j=-9;j<=9;j++)cube(j*.415,3.85,-5.74,.16,7.7,.24,"#273749")
+   for(const side of [-1,1]){
+    cube(side*3.92,4,-3.75,.24,8,.36,navy)
+    light(center+side*3.79,3.9,-3.55,.036,7.8,.035,"#ffca83")
+    cube(side*3.92,7.74,0,.35,.4,23,brass)
+   }
+   cube(0,3.78,-5.36,6.44,6.86,.28,"#0d2033")
+   hoop(0,3.6,-5.14,5.4,"#b78957")
+   hoop(0,3.6,-5.13,5.62,"#956437")
+   for(let j=0;j<3;j++)halo(center,6.15+j*.32,0,3.4+j*.78,j===1?ink:ivory)
+   for(const [r,h] of [[5.14,.13],[4.68,.29],[4.22,.43],[3.06,1.32]])plinth(center,0,r,h,navy)
+   for(let j=0;j<40;j++){
+    const a=j*Math.PI/20
+    piece("cube",center+1.53*Math.cos(a),.87,1.53*Math.sin(a),.024,.8,.024,brass)
+   }
+   halo(center,1.46,0,2.32,ink)
+   if(i===0){
+    // Paper retrieval and a magnifying lens.
+    for(let k=0;k<5;k++)cube(-.32,3.39+k*.055,-.15*k,2.03,2.7,.09,k?brass:ivory,.05*k,-.12)
+    for(let k=0;k<7;k++)cube(-.53,4.28-k*.26,.17,k%3===0?.94:1.3,.055,.03,navy)
+    for(let j=0;j<5;j++)hoop(.58,3.38,.46,1.34+.045*j,j===4?ink:brass)
+    cube(1.43,2.48,.47,1.22,.21,.2,brass,-.82)
+    dot(.63,3.48,.47,.32,blue)
+   }else if(i===1){
+    for(let j=0;j<8;j++){
+     const a=j*.61
+     piece("cube",center+Math.sin(a)*.96,1.92+j*.35,Math.cos(a)*.96,1.5,.17,.64,j%2?ink:ivory,0,a)
+    }
+    cylinder(center,3,0,.11,3.12,brass);dot(0,4.83,0,.57,ink)
+   }else if(i===2){
+    for(const j of [-1,0,1]){
+     cube(.26,3.34+j*1.12,0,1.05,.74,.8,j===0?ivory:ink,.04,.46)
+     link(-1.56,3.34,-.22,3.34+j*1.12,0);link(.84,3.34+j*1.12,1.63,3.34,0)
+     dot(.23,3.34+j*1.12,.5,.19,navy)
+    }
+    dot(-1.55,3.34,0,.66,brass);dot(1.63,3.34,0,.66,brass)
+   }else if(i===3){
+    for(let j=0;j<4;j++)cube(-1.25+j*.83,3.25,0,.82,2.48,.1,j%2?ivory:blue,0,j%2?.48:-.48)
+    link(-1.26,2.48,-.36,3.51,.34,navy);link(-.36,3.51,.32,3,.34,navy);link(.32,3,1.01,3.72,.34,navy)
+    dot(-1.26,2.48,.34,.31,brass);dot(1.01,4.12,.34,.82,"#e97b42");dot(1.01,4.14,.72,.26,ivory)
+   }else if(i===4){
+    cube(0,3.34,0,3.3,2.24,.77,brass);cube(0,4.66,0,1.33,.42,.57,navy)
+    for(let j=0;j<4;j++)piece("leg",center,3.34,.47+j*.12,2-j*.36,.23,2-j*.36,j%2?navy:ink,Math.PI/2)
+    dot(.15,3.54,1,.18,ivory)
+   }else if(i===5){
+    cube(-.4,3.38,0,2.19,2.76,.58,blue,0,-.24)
+    for(let j=0;j<6;j++)cube(-1.29,2.43+j*.38,.24,.42,.08,.18,brass)
+    for(let j=0;j<8;j++)cylinder(center+.96,1.75+j*.18,.52,1.23,.15,brass)
+    cube(-.35,3.77,.46,.93,.84,.09,ivory);cube(-.35,3.77,.52,.64,.12,.03,navy)
+   }else if(i===6){
+    cylinder(center,1.96,0,1.44,.3,navy);cylinder(center,2.59,0,.33,1.03,brass)
+    for(let j=0;j<13;j++)cylinder(center,3.05+j*.115,0,.62+Math.sqrt(j)*.51,.113,brass)
+    for(const s of [-1,1])hoop(s,3.82,0,1.33,ink)
+    halo(center,4.52,0,2.51,ivory)
+   }else if(i===7){
+    for(let k=0;k<7;k++){
+     const a=k*Math.PI/3,x=k<6?Math.cos(a)*1.16:0,y=3.4+(k<6?Math.sin(a)*1.16:0)
+     for(let j=0;j<6;j++){
+      const t=j*Math.PI/3
+      cube(x+.54*Math.cos(t),y+.54*Math.sin(t),0,.66,.09,.63,brass,t+Math.PI/2)
+     }
+     dot(x,y,0,k===6?.8:.3,k===6?ivory:ink)
+    }
+   }else if(i===8){
+    for(let j=0;j<4;j++)hoop(0,3.39,0,2.88+j*.06)
+    for(const s of [-1,1])cube(s*1.4,3.04,0,.57,1.29,.71,ivory,s*.09)
+    link(1.33,2.64,.37,2.04,.3);dot(.27,2.04,.3,.33,brass)
+    for(let j=-2;j<=2;j++)cube(j*.31,3.39,0,.16,1.34-Math.abs(j)*.43,.21,ink)
+   }else{
+    link(-.82,2.1,-.82,4.66,0);link(-.82,3,.88,3.86,0);link(.88,3.86,.88,4.63,0)
+    for(const [x,y] of [[-.82,2.1],[-.82,3],[-.82,4.66],[.88,3.86],[.88,4.63]]){dot(x,y,0,.6,ink);dot(x,y,.27,.24,navy)}
+   }
+   const {ctx,map}=surface(768,144)
+   ctx.fillStyle="#102236";ctx.fillRect(0,0,768,144);ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.strokeRect(3,3,762,138)
+   ctx.fillStyle=ink;ctx.font="bold 48px Arial";ctx.fillText(String(i+1).padStart(2,"0"),30,89)
+   ctx.fillStyle="#fff";ctx.font="bold 39px Arial";ctx.fillText(project.name,121,86,610)
+   const plaque=new T.Mesh(new T.PlaneGeometry(3.08,.578),new T.MeshBasicMaterial({map}))
+   plaque.position.set(center,.91,1.58);root.add(plaque);plaques.push(plaque)
+  })
+ }
+ else if(campus){
   campus.group.position.set(1,-4.7,-11.3);campus.group.scale.setScalar(.68);campus.group.rotation.y=-.48
   root.add(campus.group)
   for(let x=-14;x<=14;x+=2)box(x,.59,-1.94,.055,1.16,.06,black)
@@ -148,7 +244,7 @@ export function createHall(ch:number,compact:boolean){
   seat(6.2,1.17,2.64,"#b26949");seat(-.83,.91,2.3,cream)
   plinth(3.28,1.85,1.3,.57,walnut);pot(6.25,2.83,1.2);pot(1,1.13,.85)
  }else{
-  const high=ch===7||ch===2,night=high||ch===3
+  const high=ch===7,night=high||ch===3
   const H=high?8.4:7
   if(!night){
    for(let i=-8;i<=8;i++)box(i*1.77,3.5,-7,.095,7,.19,black)
@@ -187,23 +283,6 @@ export function createHall(ch:number,compact:boolean){
     light(3.55,1.13,-1.282,5.47,.053,.036)
     pot(6.85,-1.2,1.2);pot(-.15,-.32,.92);seat(7.52,1.9,2.1,"#9d6241")
     halo(2.75,.033,0,8.2,"#ffe0ab")
-  }else if(ch===2){
-    // Long exhibition nave with trusses, projection screen and tiered exhibit turntable.
-    frame(3.5,3.28,-3.4,6.2,3.25,black)
-    for(let i=0;i<4;i++){
-      const z=-6.8+i*3.42
-      for(const x of [-3.42,9.3]){
-       box(x,3.8,z,.6,7.61,.69,"#3a4c66");light(x,3.8,z+.38,.079,7.61,.06,accent)
-      }
-      box(2.94,7.24,z,13,.63,.68,black);light(2.94,6.89,z,12.64,.076,.14,accent)
-    }
-    for(let i=0;i<4;i++)plinth(3.39,-2.19,7.74-i*.74,.12+i*.14,"#28374d")
-    for(const x of [-1.23,7.42]){
-     plinth(x,-1,.98,.89,black)
-     for(let i=0;i<4;i++)piece("ring",x,1.79,-1,.86,.86,.86,accent,.51,i*.76)
-    }
-    for(let j=0;j<3;j++)halo(3.4,5.72+.24*j,-2,5.4+j*.87,"#c2eaff")
-    for(let x=-6;x<=9;x+=3)light(x,.05,2.9,.031,.012,7.3,accent)
   }else if(ch===3){
     for(let i=0;i<4;i++)halo(3.25,5.2+i*.33,-2,5.3+.4*i,"#81f4e6")
     plinth(3.45,-2.74,5.4,.88,"#203740")
@@ -289,6 +368,7 @@ export function createHall(ch:number,compact:boolean){
  })
  return {root,dispose(){
   meshes.forEach(m=>m.dispose());Object.values(geometry).forEach(g=>g.dispose())
+  for(const p of plaques){p.geometry.dispose();p.material.map?.dispose();p.material.dispose()}
   campus?.release();sky.geometry.dispose();sky.material.dispose();skyline.dispose()
   material.dispose();bright.dispose();floor.dispose();floor.geometry.dispose();tile.material.dispose();tile.geometry.dispose()
  }}

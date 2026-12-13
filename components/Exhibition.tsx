@@ -1,7 +1,8 @@
 "use client"
-import {useState} from "react"
-import {ArrowUpRight,Plus,Play} from "lucide-react"
-import {all,source,type Project,type Entry} from "../lib/profile"
+import {useState,useRef,useLayoutEffect,type ReactNode} from "react"
+import {createPortal} from "react-dom"
+import {ArrowUpRight,ArrowRight,ArrowLeft,Play} from "lucide-react"
+import {all,projects,source,type Project,type Entry} from "../lib/profile"
 import Image from "next/image"
 import {categories,filterProjects,extraDesign} from "../lib/exhibits"
 
@@ -92,11 +93,55 @@ function Competition(){
   <button onClick={()=>start(!run)}>{run?"Reset example":"Process requests"}</button></div>
 }
 function Links({p}:{p:Entry}){
- return <div className="links"><a href={source(p)}>Source code <ArrowUpRight size={15}/></a>{p.demo&&<a href={p.demo}>Live demo <ArrowUpRight size={15}/></a>}</div>
+ return <div className="projectLinks">
+ {p.demo&&<a href={p.demo} target="_blank" rel="noopener noreferrer">Live demo <ArrowUpRight size={15}/></a>}
+ <a href={source(p)} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={15}/></a>
+ </div>
 }
-export function RecordList({p}:{p:Entry}){
- return <details><summary>{p.name}<Plus size={17}/></summary><div className="record"><small>{p.status}</small><p>{p.summary}</p><p>{p.stack.join(" · ")}</p>{"result" in p&&<p>{(p as Project).result}</p>}{p.tests&&<p>{p.tests}</p>}<Links p={p}/></div></details>
+
+export function Reading({title,back,close,children}:{title:string;back:string;close:()=>void;children:ReactNode}){
+ const dialog=useRef<HTMLDialogElement>(null)
+ useLayoutEffect(()=>{dialog.current?.showModal()},[])
+ return createPortal(<dialog ref={dialog} className="detailsPage" aria-label={title+" details"} onClose={event=>{event.stopPropagation();close()}}>
+ <div className="backBar"><button onClick={()=>dialog.current?.close()}><ArrowLeft size={18}/> Back to {back}</button><small>{title}</small></div>
+ <section className="reading">{children}</section>
+ </dialog>,document.body)
 }
+
+// Opening a project from a skill or a search result preserves the original dialog and its focus.
+export function ProjectButton({index,back,children}:{index:number;back:string;children:ReactNode}){
+ const [opened,show]=useState(false)
+ return <>
+ <button aria-haspopup="dialog" onClick={()=>show(true)}>{children}</button>
+ {opened&&<Reading title="Engineering exhibition" back={back} close={()=>show(false)}><Exhibition index={index}/></Reading>}
+ </>
+}
+
+const highlights:Record<string,string>={
+ research:"Built a paper comparison tool with page citations. Reranking improved top-five retrieval on a small benchmark but slowed responses.",
+ skillgap:"Compared seven classifiers on synthetic data and built personalized learning plans with explanations for each recommendation.",
+ gotask:"Built a Go worker pool with bounded queues, retries, graceful shutdown and a live dashboard.",
+ access:"Ranked wheelchair routes using travel time, reported barriers and the quality of the available map data.",
+ vision:"Fine-tuned ResNet18 to distinguish ambulances from police vehicles. It reached 95.63% accuracy on 252 test images."
+}
+
+export function ProjectList({open}:{open:(index:number)=>void}){
+ const [query,search]=useState(""),[category,pick]=useState("All")
+ const results=filterProjects(query,category)
+ return <>
+ <div className="galleryHeading"><h2>Projects <span role="status">({results.length}{results.length!==all.length&&" of "+all.length})</span></h2>
+ <input type="search" aria-label="Search projects" placeholder="Search projects or technologies" value={query} onChange={e=>search(e.target.value)}/></div>
+ <div className="filters" role="group" aria-label="Project categories">{categories.map(c=>
+  <button key={c} onClick={()=>pick(c)} aria-pressed={category===c}>{c}</button>)}</div>
+ {!results.length&&<p>No matches. <button onClick={()=>{search("");pick("All")}}>Clear filters</button></p>}
+ {results.map(({p,i})=><article className="projectRow" key={p.repo}>
+ <h3><button aria-haspopup="dialog" onClick={()=>open(i)}>{p.name} <ArrowRight size={18}/></button></h3>
+ <p>{highlights[projects[i]?.id]||p.summary}</p>
+ <div className="byline"><span>{p.stack.slice(0,3).join(" · ")}</span><Links p={p}/></div>
+ </article>)}
+ </>
+}
+
 function Process({p}:{p:Project}){
  const [step,focus]=useState(0)
  return <>
@@ -107,47 +152,33 @@ function Process({p}:{p:Project}){
  <div className="steps">{p.steps.map(([name],i)=><button key={i} aria-pressed={i===step} onClick={()=>focus(i)}>{name}</button>)}</div>
  <p aria-live="polite">{p.steps[step][1]}</p>
  </div>
- <div className="result"><h4>Engineering result</h4><p>{p.result}</p></div>
- <details><summary>Read case study <Plus size={17}/></summary>
- {Object.entries({"The problem":p.challenge,"My contribution":p.work,"Architecture":p.design,"Testing":p.tests}).map(([k,v])=>v&&<div key={k}><h4>{k}</h4><p>{v}</p></div>)}
- <a href={source(p)+"/blob/main/"+p.evidence}>Inspect implementation ↗</a></details>
  </>
 }
-export default function Exhibition({index,select}:{index:number;select:(n:number)=>void}){
- const [query,search]=useState(""),[category,pick]=useState("All")
- const results=filterProjects(query,category)
- // Advancing the 3D display can take the visitor outside the current filter.
- const [last,remember]=useState(index)
- if(last!==index){
-  remember(index)
-  if(!results.some(row=>row.i===index)){search("");pick("All")}
- }
- const filtered=results
- const chosen=filtered.find(e=>e.i===index)||filtered[0]
- const p=chosen?.p
- function update(q:string,c:string){
-  search(q);pick(c)
-  const next=filterProjects(q,c)[0]
-  if(next)select(next.i)
- }
- return <>
- <div className="galleryHeading"><h2>Project gallery</h2>
- <input type="search" aria-label="Search projects" placeholder="Search projects or technologies" value={query} onChange={e=>update(e.target.value,category)}/></div>
- <div className="choices">{categories.map(c=><button key={c} onClick={()=>update(query,c)} aria-pressed={category===c}>{c}</button>)}</div>
- <div className="directory" aria-label="Projects">{filtered.map(({p:item,i})=>
- <button key={i} aria-pressed={p===item} onClick={()=>select(i)}>{item.name}</button>)}</div>
- <p role="status">{filtered.length} of {all.length} projects{p?" · Viewing "+p.name:" · Try another search."}</p>
- {p&&<article key={p.repo} className="case">
- <div><small>{p.status}</small><h3>{p.name}</h3><p>{p.summary}</p>
- <div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
- <Links p={p}/>
- {"id" in p?<><h4>My contribution</h4><p>{(p as Project).work}</p></>:<><h4>Architecture</h4><p>{extraDesign[chosen.i-5]}</p><p>{p.tests}</p></>}
- </div>
+
+export default function Exhibition({index}:{index:number}){
+ const p=all[index]
+ const study=index<projects.length?projects[index]:undefined
+ const visual=study||p.repo==="MiniLedger"||p.repo==="Feedant"
+ return <article className={visual?"case withDemo":"case"}>
  <div>
- {"id" in p&&<Process p={p as Project}/>}
+ <small>{study&&study.domain+" · "}{p.status}</small>
+ <h2>{p.name}</h2>
+ <p className="abstract">{p.summary}</p>
+ <Links p={p}/>
+ <div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div>
+ {study?<><h3>My contribution</h3><p>{study.work}</p>
+ <h3>Results &amp; limits</h3><p>{study.result}</p>
+ <details><summary>Technical details</summary>
+ <h4>Challenge</h4><p>{study.challenge}</p>
+ <h4>Architecture</h4><p>{study.design}</p>
+ {study.tests&&<><h4>Testing</h4><p>{study.tests}</p></>}
+ <a href={source(p)+"/blob/main/"+study.evidence} target="_blank" rel="noopener noreferrer">Inspect implementation <ArrowUpRight size={15}/></a></details></>:
+ <><h3>How it works</h3><p>{extraDesign[index-projects.length]}</p>{p.tests&&<p>{p.tests}</p>}</>}
+ </div>
+ {visual&&<div className="demonstration">
+ {study&&<Process p={study}/>}
  {p.repo==="MiniLedger"&&<figure><Image loading="eager" unoptimized src="/miniledger.png" width="390" height="795" alt="MiniLedger sign-in with a phone field and an instant demo option"/><figcaption>MiniLedger · Local web build</figcaption></figure>}
  {p.repo==="Feedant"&&<Competition/>}
- {!("id" in p)&&<div className="result"><h4>Engineering focus</h4><p>{p.concepts.join(" · ")}</p></div>}
- </div></article>}
- </>
+ </div>}
+ </article>
 }

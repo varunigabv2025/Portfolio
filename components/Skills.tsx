@@ -1,16 +1,20 @@
 "use client"
-import {useState} from "react"
 import {related,skills} from "../lib/answers"
 import {skillGroups} from "../lib/exhibits"
-import {source} from "../lib/profile"
-export default function Skills({initial="Go",onChange}:{initial?:string;onChange?:(s:string)=>void}){
- const [current,set]=useState(initial)
- function choose(s:string){set(s);onChange?.(s)}
+import {ProjectButton} from "./Exhibition"
+import {all} from "../lib/profile"
+
+export function SkillList({open}:{open:(skill:string)=>void}){
+ return <div className="skillList">{skillGroups.map(([group,list])=><div key={group}><h3>{group}</h3>
+ {list.map(s=>skills.includes(s)?<button key={s} aria-haspopup="dialog" onClick={()=>open(s)}>{s}</button>:<span key={s}>{s}</span>)}
+ </div>)}</div>
+}
+
+export default function Skills({current}:{current:string}){
  const matches=related(current)
  return <>
- <div className="chips">{["Go","FastAPI","BM25","PyTorch","Python","TypeScript","PostgreSQL","React Native"].map(s=><button key={s} aria-pressed={current===s} onClick={()=>choose(s)}>{s}</button>)}
- <select aria-label="Explore all skills" value={current} onChange={e=>choose(e.target.value)}>{skills.slice().sort().map(s=><option key={s}>{s}</option>)}</select></div>
- <div className="graph" aria-live="polite"><strong>{current}</strong><div>{matches.map(p=><a key={p.name} href={source(p)}><b>{p.name} ↗</b><span>{p.concepts.join(" · ")}</span></a>)}</div></div>
- <div className="skillList">{skillGroups.map(([group,list])=><div key={group}><h3>{group}</h3><p>{list.join(" · ")}</p></div>)}</div>
+ <h2>{current}</h2>
+ <p>Used in {matches.length} {matches.length===1?"project":"projects"}. Select a project to see its details.</p>
+ <div className="graph"><strong>{current}</strong><div>{matches.map(p=><ProjectButton key={p.repo} index={all.indexOf(p)} back="skill"><b>{p.name} →</b><span>{p.concepts.join(" · ")}</span></ProjectButton>)}</div></div>
  </>
 }

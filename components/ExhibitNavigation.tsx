@@ -34,13 +34,6 @@ export function useMuseumWalk(stops:Stop[],ch:number,follow:(n:number)=>void,qui
   const node=walk.current,n=current.current+delta
   if(node&&stops[n])node.scrollTo({top:n*node.clientHeight,behavior:quiet?"instant":"smooth"})
  },[quiet,stops])
- function select(index:number){
-  const n=stops.findIndex(stop=>stop.hall===ch&&stop.index===index)
-  if(n<0||!walk.current)return
-  current.current=n
-  set(n)
-  walk.current.scrollTop=n*walk.current.clientHeight
- }
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return
@@ -70,5 +63,5 @@ export function useMuseumWalk(stops:Stop[],ch:number,follow:(n:number)=>void,qui
    if(direction)step(direction)
   }
  }
- return {walk,position,step,select,gesture,scroll}
+ return {walk,position,step,gesture,scroll}
 }

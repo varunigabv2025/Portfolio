@@ -1,15 +1,15 @@
 "use client"
 import {useCallback,useLayoutEffect,useEffect,useRef,useMemo,useState,lazy,Suspense} from "react"
-import {Check,MapPin,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
+import {Check,MapPin,ArrowUp,ArrowDown,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Pause,Play} from "lucide-react"
 import {Sound} from "../components/Sound"
 import {MapPlan,City,Guard,supportsWebGL} from "../components/City"
 import Assistant from "../components/Navigation"
-import Exhibition,{RecordList} from "../components/Exhibition"
+import Exhibition,{ProjectList,Reading} from "../components/Exhibition"
 import {useMuseumWalk} from "../components/ExhibitNavigation"
-import Skills from "../components/Skills"
+import Skills,{SkillList} from "../components/Skills"
 import {chapters,chapterFor,startView,privateReview,type Personal} from "../lib/districts"
-import {exhibits,subjects,events,credentialTopics} from "../lib/exhibits"
-import {experience,credentials,projects,archive,source,person} from "../lib/profile"
+import {exhibits,subjects,events} from "../lib/exhibits"
+import {experience,credentials,projects,source,person} from "../lib/profile"
 
 const Interior=lazy(()=>import("../components/Interior"))
 const two=(i:number)=>String(i+1).padStart(2,"0")
@@ -24,35 +24,48 @@ function Contact({info}:{info:Personal}){
  {!info.github&&<a href={source(projects[0])}>Public project on GitHub <ArrowUpRight size={16}/></a>}
  </div>
 }
-type ContentProps={ch:number;info:Personal;index:number;select:(n:number)=>void}
-function Content({ch,info,index,select}:ContentProps){
- if(ch===2)return <Exhibition index={index} select={select}/>
- if(ch===3)return <><h2>Skills in practice</h2><p>Pick a technology to trace it to the projects that use it.</p>
- <Skills key={index} initial={subjects[index]} onChange={s=>{const n=subjects.indexOf(s);if(n>=0)select(n)}}/></>
- if(ch===6)return <>
- <h2>Certifications</h2><div className="credentials">
- <div>{credentials.map((c,i)=><button key={c.title} onClick={()=>select(i)} aria-pressed={i===index}><Medal/>{c.title}</button>)}</div>
- <article aria-live="polite"><small>Credential {two(index)}</small><h3>{credentials[index].title}</h3>
- <p>{credentials[index].issuer} · {credentials[index].date}</p><p>{credentialTopics[index]}</p>
- {credentials[index].url&&<a href={credentials[index].url}>See credential ↗</a>}</article></div></>
- if(ch===4||ch===7)return <>
- <h2>{ch===4?"Professional experience":"Hackathons & competitions"}</h2>
- {(ch===4?info.experience||experience:events(info)).map((e,i)=><article className="milestone" key={e.name}>
- <small>{ch===7&&e.repo?"Participant · ":""}{e.date}</small><div><h3>{e.name}</h3><p>{e.detail}</p>
- {e.repo&&<a href={source(e)}>Project source <ArrowUpRight size={16}/></a>}</div>
- <button onClick={()=>select(i)} aria-pressed={i===index} className="inspect">Exhibit {two(i)}</button></article>)}</>
- if(ch===5)return <>
- <h2>Education</h2><small>{info.years||"Academic focus"}</small><h3>{info.school||"Computer science"}</h3>
- <p>{info.degree||"Artificial intelligence and machine learning"}</p>
- <h4>From coursework to projects</h4>{[projects[1],projects[4],projects[2]].map(p=><RecordList key={p.id} p={p}/>)}</>
- if(ch===8)return <><h2>Contact</h2><h3>{info.name||"Engineering portfolio"}</h3><p>{exhibits(ch,info)[0].detail}</p><Contact info={info}/></>
- return <><h2>About me</h2><p className="lead">{person.intro}</p>
- <div className="interests">{exhibits(1,info).slice(1).map(e=><article key={e.title}><h3>{e.title}</h3><p>{e.detail}</p><small>{e.caption}</small></article>)}</div></>
+type Selection={ch:number;index:number;skill?:string}
+
+function DetailView({selection,info,close,overview=false}:{selection:Selection;info:Personal;close:()=>void;overview?:boolean}){
+ const {ch,index,skill}=selection
+ return <Reading title={chapters[ch].room} back={overview?"overview":"tour"} close={close}>
+ {ch===2?<Exhibition index={index}/>:ch===3?<Skills current={skill||subjects[index]}/>:<RecordDetail {...{ch,index,info}}/>}
+ </Reading>
+}
+
+function RecordDetail({ch,index,info}:Selection&{info:Personal}){
+ const item=exhibits(ch,info)[index]
+ const record=ch===4?(info.experience||experience)[index]:ch===7?events(info)[index]:null
+ const credential=ch===6?credentials[index].url:""
+ return <div className="recordDetail">
+ <small>{item.caption}</small><h2>{ch===1?"About me":item.title}</h2><p>{item.detail}</p>
+ {ch===1&&<Interests info={info}/>}
+ {record?.repo&&<a href={source(record)} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16}/></a>}
+ {credential&&<a href={credential} target="_blank" rel="noopener noreferrer">See credential <ArrowUpRight size={16}/></a>}
+ </div>
+}
+function Interests({info}:{info:Personal}){
+ return <>{exhibits(1,info).slice(1).map(e=><p key={e.title}><strong>{e.title}. </strong>{e.detail}</p>)}</>
+}
+
+function OverviewSection({ch,info,open}:{ch:number;info:Personal;open:(selection:Selection)=>void}){
+ if(ch===1)return <><h2>About me</h2><Interests info={info}/></>
+ if(ch===2)return <ProjectList open={index=>open({ch,index})}/>
+ if(ch===3)return <><h2>Skills</h2><SkillList open={skill=>open({ch,index:0,skill})}/></>
+ if(ch===8)return <><h2>Contact</h2><p>{exhibits(ch,info)[0].detail}</p><Contact info={info}/></>
+ return <>
+ <h2>{chapters[ch].label}</h2>
+ {exhibits(ch,info).map((item,index)=><article className="brief" key={item.title}>
+ <h3><button aria-haspopup="dialog" onClick={()=>open({ch,index})}>{item.title} <ArrowRight size={17}/></button></h3>
+ <span>{item.caption}</span>
+ {ch!==6&&<p>{item.detail}</p>}
+ </article>)}
+ </>
 }
 const overviewHref=(index:number)=>index?"#overview/"+chapters[index].slug:"#overview"
 
 function Overview({info,entry,highlight}:{info:Personal;entry:number;highlight:(n:number)=>void}){
- const [credential,choose]=useState(0)
+ const [selection,open]=useState<Selection|null>(null)
  // Apply the destination after the sections exist, including on reload and history traversal.
  useLayoutEffect(()=>{
   const slug=location.hash.split("/")[1]
@@ -84,10 +97,9 @@ function Overview({info,entry,highlight}:{info:Personal;entry:number;highlight:(
  return <main className="overview" aria-label="Quick Overview">
  <div id="summary-home" className="summary" tabIndex={-1}><small>{person.role}</small><h1 tabIndex={-1}>{info.name||"Engineering portfolio"}</h1><p>{person.intro}</p><Contact info={info}/></div>
  {chapters.slice(1).map((c,i)=><section id={"summary-"+c.slug} key={c.slug} tabIndex={-1}>
- {i===1?<><h2>Selected projects</h2>{projects.map(p=><article key={p.id} className="summaryProject"><div><small>{p.domain} · {p.status}</small><h3>{p.name}</h3><div className="links"><a href={source(p)}>Source code ↗</a>{p.demo&&<a href={p.demo}>Live demo ↗</a>}</div></div><div><p>{p.summary}</p><p>{p.result}</p></div></article>)}
- <h3>More projects</h3>{archive.map(p=><RecordList key={p.repo} p={p}/>)}</>:
- <Content ch={i+1} info={info} index={i===5?credential:0} select={i===5?choose:()=>{}}/>}
+ <OverviewSection ch={i+1} info={info} open={open}/>
  </section>)}
+ {selection&&<DetailView overview selection={selection} info={info} close={()=>open(null)}/>}
  </main>
 }
 function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}:{
@@ -96,11 +108,10 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
 }){
  const [failed,fail]=useState(()=>!supportsWebGL()),[loaded,ready]=useState(false)
  const [reading,read]=useState(false)
- const details=useRef<HTMLDialogElement>(null)
  const galleries=useMemo(()=>chapters.map((_,i)=>i===0?[]:exhibits(i,info).slice(0,i===1?1:undefined)),[info])
  const stops=useMemo(()=>galleries.flatMap((items,hall)=>items.map((item,index)=>({hall,index,item}))),[galleries])
  const entering=!instant&&!failed&&!reduced
- const {walk,position,step,select,gesture,scroll}=useMuseumWalk(stops,ch,follow,reduced||paused,entering,skip)
+ const {walk,position,step,gesture,scroll}=useMuseumWalk(stops,ch,follow,reduced||paused,entering,skip)
  const {item,index}=stops[position]
  const next=stops[position+1]
  const label=["","Welcome lobby","Projects","Skills","Experience","Education","Certifications","Hackathons","Rooftop lounge"][ch]
@@ -120,9 +131,6 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
   return ()=>resize.disconnect()
  },[walk,position])
  const hero=ch===1?"Welcome to my world.":ch===8?"Rooftop lounge":item.title
- useLayoutEffect(()=>{
-  if(reading){details.current?.showModal();details.current?.scrollTo(0,0)}
- },[reading])
  return <main className="museum">
  <div className="walk" tabIndex={0} aria-label="Campus tour. Scroll or use the arrow keys to walk between exhibits." ref={walk} onScroll={scroll} {...gesture}>
  <section className={"room room"+ch+(failed?" no3d":"")+(loaded?" rendered":"")+(entering?" entering":"")} aria-label={chapters[ch].room}>
@@ -139,7 +147,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  <h1 tabIndex={-1}>{hero}</h1>
  {ch!==1&&ch!==8&&<strong>{item.caption}</strong>}
  <p>{ch===1?"My ten projects are in the engineering tower. First up, see how ResearchMate AI traces an answer back to the page that supports it.":item.detail}</p>
- {ch===8?<Contact info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","View events"][ch]} <ArrowUpRight size={16}/></button>}
+ {ch===8?<Contact info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]} <ArrowUpRight size={16}/></button>}
  </div>
  </div>
  <button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
@@ -156,10 +164,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  <span className="stopNumber">Stop {two(ch-1)} / 08</span>
  <div className="routeLine"><div style={{width:100*(position+1)/stops.length+"%"}}/></div>
  </footer>
- <dialog ref={details} className="detailsPage" aria-label={label+" details"} onClose={()=>{read(false);walk.current?.focus({preventScroll:true})}}>
- <div className="backBar"><button onClick={()=>details.current?.close()}><ArrowLeft size={18}/> Back to tour</button><small>{chapters[ch].room}</small></div>
- {reading&&<section className="reading" id="read"><Content {...{ch,info,index,select}}/></section>}
- </dialog>
+ {reading&&<DetailView selection={{ch,index}} info={info} close={()=>read(false)}/>}
  </main>
 }
 export default function Home(){

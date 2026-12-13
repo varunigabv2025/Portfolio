@@ -1,6 +1,8 @@
 "use client"
 import {useRef,useState} from "react"
 import {ArrowUpRight,X,Sparkles,ArrowUp} from "lucide-react"
+import {ProjectButton} from "./Exhibition"
+import {all,source} from "../lib/profile"
 import {answer,prompts} from "../lib/answers"
 import type {Personal} from "../lib/districts"
 
@@ -20,6 +22,10 @@ export default function Assistant({visit,personal,quick}:{quick:boolean;visit:(i
    <input autoFocus aria-label="Portfolio question" value={query} onChange={e=>change(e.target.value)} placeholder="Which projects use Python?" maxLength={200}/>
    <button aria-label="Search portfolio" disabled={!query.trim()}><ArrowUp/></button>
   </form>
-  <div className="results" aria-live="polite">{asked&&(results.length?results.map(r=><a key={r.text} href={quick&&r.href.startsWith("#")?"#overview/"+r.href.slice(1):r.href} onClick={e=>{if(r.href.startsWith("#")){e.preventDefault();visit(r.href==="#education"?5:r.href==="#experience"?4:6)}dialog.current?.close()}}>{r.text}<ArrowUpRight size={18}/></a>):<p>No matching evidence. Try a project name or a suggested question.</p>)}</div>
+  <div className="results" aria-live="polite">{asked&&(results.length?results.map(r=>{
+   const index=all.findIndex(p=>source(p)===r.href)
+   if(index>=0)return <ProjectButton key={r.text} back="search" index={index}>{r.text}<ArrowUpRight size={18}/></ProjectButton>
+   return <a key={r.text} href={quick&&r.href.startsWith("#")?"#overview/"+r.href.slice(1):r.href} onClick={e=>{if(r.href.startsWith("#")){e.preventDefault();visit(r.href==="#education"?5:r.href==="#experience"?4:6)}dialog.current?.close()}}>{r.text}<ArrowUpRight size={18}/></a>
+  }):<p>No matching evidence. Try a project name or a suggested question.</p>)}</div>
  </dialog></>
 }

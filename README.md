@@ -2,7 +2,7 @@
 
 Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The review branch contains project evidence and omits personal documents, contact details and academic records.
 
-In Quick Overview, header links jump between sections of the same page. The current selection and open project details stay in place. Choose **Campus** to return to the 3D map.
+In Quick Overview, header links jump between sections of the same page. Search and filter the single list of ten projects here. Select a title for a focused view, then use **Back to overview** or Escape to return to the same list and filters. Every project links to GitHub. GoTask and MiniLedger also include hosted demos. Choose **Campus** to return to the 3D map.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ Select the stop number for the map, sound and motion preferences. Blue indicates
 | --- | --- | --- |
 | `/#home` | Waterfront campus | Inspect eight destinations |
 | `/#about` | Welcome lobby | Explore engineering interests |
-| `/#projects` | Engineering exhibition | Filter ten projects, inspect five case studies and step through workflows |
+| `/#projects` | Engineering exhibition | Browse ten projects, inspect five case studies and step through workflows |
 | `/#skills` | Technology lab | Trace a skill to its project evidence |
 | `/#experience` | Professional workspace | Examine contributions and source code |
 | `/#education` | University library | Connect study topics to projects |

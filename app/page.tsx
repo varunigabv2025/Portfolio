@@ -1,6 +1,6 @@
 "use client"
 import {useCallback,useLayoutEffect,useEffect,useRef,useMemo,useState,lazy,Suspense} from "react"
-import {Check,MapPin,Mouse,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
+import {Check,MapPin,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
 import {Sound} from "../components/Sound"
 import {MapPlan,City,Guard,supportsWebGL} from "../components/City"
 import Assistant from "../components/Navigation"
@@ -49,12 +49,41 @@ function Content({ch,info,index,select}:ContentProps){
  return <><h2>About me</h2><p className="lead">{person.intro}</p>
  <div className="interests">{exhibits(1,info).slice(1).map(e=><article key={e.title}><h3>{e.title}</h3><p>{e.detail}</p><small>{e.caption}</small></article>)}</div></>
 }
-function Overview({info}:{info:Personal}){
+const overviewHref=(index:number)=>index?"#overview/"+chapters[index].slug:"#overview"
+
+function Overview({info,entry,highlight}:{info:Personal;entry:number;highlight:(n:number)=>void}){
  const [credential,choose]=useState(0)
- return <main className="overview">
- <div className="summary"><small>{person.role}</small><h1 tabIndex={-1}>{info.name||"Engineering portfolio"}</h1><p>{person.intro}</p><Contact info={info}/></div>
- <nav aria-label="Overview sections">{chapters.slice(1).map(c=><a key={c.slug} href={"#overview/"+c.slug}>{c.label}</a>)}</nav>
- {chapters.slice(1).map((c,i)=><section id={"summary-"+c.slug} key={c.slug}>
+ // Apply the destination after the sections exist, including on reload and history traversal.
+ useLayoutEffect(()=>{
+  const slug=location.hash.split("/")[1]
+  const index=Math.max(0,chapters.findIndex(c=>c.slug===slug))
+  const target=document.getElementById("summary-"+chapters[index].slug)
+  if(index)target?.scrollIntoView({block:"start",behavior:"instant"})
+  else window.scrollTo({top:0,behavior:"instant"})
+  target?.focus({preventScroll:true})
+  highlight(index)
+  const sections=document.querySelectorAll<HTMLElement>(".overview>section")
+  const header=document.querySelector("header")
+  let frame=0
+  function track(){
+   frame=0
+   const top=(header?.offsetHeight||0)+32
+   let current=0
+   sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=top)current=i+1})
+   // The last sections can be shorter than the remaining viewport.
+   if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2){
+    current=index&&target&&target.getBoundingClientRect().top>=top-32?index:sections.length
+   }
+   highlight(current)
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(track)}
+  window.addEventListener("scroll",schedule,{passive:true})
+  window.addEventListener("resize",schedule)
+  return ()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule)}
+ },[entry,highlight])
+ return <main className="overview" aria-label="Quick Overview">
+ <div id="summary-home" className="summary" tabIndex={-1}><small>{person.role}</small><h1 tabIndex={-1}>{info.name||"Engineering portfolio"}</h1><p>{person.intro}</p><Contact info={info}/></div>
+ {chapters.slice(1).map((c,i)=><section id={"summary-"+c.slug} key={c.slug} tabIndex={-1}>
  {i===1?<><h2>Selected projects</h2>{projects.map(p=><article key={p.id} className="summaryProject"><div><small>{p.domain} · {p.status}</small><h3>{p.name}</h3><div className="links"><a href={source(p)}>Source code ↗</a>{p.demo&&<a href={p.demo}>Live demo ↗</a>}</div></div><div><p>{p.summary}</p><p>{p.result}</p></div></article>)}
  <h3>More projects</h3>{archive.map(p=><RecordList key={p.repo} p={p}/>)}</>:
  <Content ch={i+1} info={info} index={i===5?credential:0} select={i===5?choose:()=>{}}/>}
@@ -79,7 +108,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  const unavailable=useCallback(()=>{fail(true);reveal()},[reveal])
  const onReady=useCallback(()=>ready(true),[])
  useLayoutEffect(()=>{
-  const region=walk.current?.querySelector<HTMLElement>(".script")
+  const region=walk.current?.querySelector<HTMLElement>(".story")
   if(!region)return
   region.scrollTop=0
   function measure(){
@@ -104,6 +133,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  </div>
  <div className="shade"/>
  <div className="script" inert={entering} aria-live="polite" aria-atomic="true">
+ <div className="story">
  <small>{label}{galleries[ch].length>1&&<> <i/> {two(index)} of {String(galleries[ch].length).padStart(2,"0")}</>}</small>
  <div key={position} className="caption">
  <h1 tabIndex={-1}>{hero}</h1>
@@ -114,10 +144,10 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  </div>
  <button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
   {next?<><span className="cueIcon"><ArrowDown className="scrollHint" size={20}/><ArrowUp className="swipeHint" size={20}/></span>
-   <span className="cueText"><span className="scrollHint"><Mouse size={13}/>Scroll or click to continue</span>
-   <span className="swipeHint">Swipe up or tap to continue</span>
-   <b>{nextLabel}</b></span></>:<><Map size={17}/>{nextLabel}</>}
+   <span className="cueText"><span><span className="scrollHint">Scroll or click</span><span className="swipeHint">Swipe up or tap</span></span>
+   <b>Next · {nextLabel}</b></span></>:<><Map size={17}/>{nextLabel}</>}
  </button>
+ </div>
  </section>
  <div className="stops" aria-hidden="true">{stops.map((_,i)=><div key={i}/>)}</div>
  </div>
@@ -141,6 +171,7 @@ export default function Home(){
  const reveal=useCallback(()=>{cross(false);change(startView)},[])
  const [paused,hold]=useState(false),[entry,restart]=useState(0)
  const quick=ch<0
+ const [section,highlight]=useState(0)
  const map=useRef<HTMLDialogElement>(null)
  const [seen,remember]=useState<number[]>([])
  const visited=useRef<number[]>([])
@@ -157,10 +188,10 @@ export default function Home(){
  const show=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);clearTimeout(after.current)
   follow(n);restart(i=>i+1);fly(-1);cross(walk);if(!walk)change(startView);expand(false)
-  window.scrollTo({top:0,behavior:"instant"})
+  if(n>=0)window.scrollTo({top:0,behavior:"instant"})
   cut(!walk)
   if(walk)after.current=window.setTimeout(()=>{cut(true);reveal()},6500)
-  requestAnimationFrame(()=>document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true}))
+  if(n>=0)requestAnimationFrame(()=>document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true}))
  },[reveal,follow])
  const go=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);expand(false)
@@ -175,9 +206,8 @@ export default function Home(){
  },[ch,reduced,paused,show])
  useEffect(()=>{
   function route(){
-   const [hash,anchor]=location.hash.slice(1).split("/")
+   const [hash]=location.hash.slice(1).split("/")
    show(hash==="overview"?-1:Math.max(0,chapters.findIndex(c=>c.slug===hash)))
-   if(anchor)requestAnimationFrame(()=>document.getElementById("summary-"+anchor)?.scrollIntoView())
   }
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
   const motion=()=>{reduce(mq.matches);if(mq.matches){cut(true);reveal()}}
@@ -199,32 +229,39 @@ export default function Home(){
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(e.key!=="Escape"||document.querySelector("dialog[open]"))return
-   if(menu){expand(false);trigger.current?.focus()}else go(0)
+   if(menu){expand(false);trigger.current?.focus()}else if(!quick)go(0)
   }
   document.addEventListener("keydown",key)
   return ()=>document.removeEventListener("keydown",key)
- },[menu,go])
+ },[menu,quick,go])
  function skipFlight(){
   clearTimeout(after.current)
   if(flight>=0)show(flight)
   if(crossing)reveal()
   cut(true)
  }
- const current=flight>=0?flight:ch
+ function navigate(index:number){
+  if(!quick){go(index);return}
+  const href=overviewHref(index)
+  if(location.hash!==href)history.pushState(null,"",href)
+  expand(false)
+  restart(i=>i+1)
+ }
+ const current=quick?section:flight>=0?flight:ch
  return <>
  <header className="navigation visiting">
-  <button className="wordmark" onClick={()=>go(0)} aria-label="Campus home"><span>{info.name?"VB":<Layers/>}</span>{info.name||"Portfolio"}</button>
-  <nav className={menu?"chapters open":"chapters"} aria-label="Chapters">
-   {chapters.map((c,i)=><a key={c.slug} href={"#"+c.slug} aria-current={current===i?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(i)}}}>{c.label}</a>)}
+  <button className="wordmark" onClick={()=>navigate(0)} aria-label={quick?"Quick Overview home":"Campus home"}><span>{info.name?"VB":<Layers/>}</span>{info.name||"Portfolio"}</button>
+  <nav className={menu?"chapters open":"chapters"} aria-label={quick?"Overview sections":"Chapters"}>
+   {chapters.map((c,i)=><a key={c.slug} href={quick?overviewHref(i):"#"+c.slug} aria-current={current===i?(quick?"location":"page"):undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();navigate(i)}}}>{quick&&i===0?"Overview":c.label}</a>)}
   </nav>
   <div className="right">
    {ch<=0&&<Resume info={info}/>}
    <button className="mode" onClick={()=>go(quick?0:-1)}>{quick?<Map/>:<List/>}{quick?"Campus":"Quick Overview"}</button>
-   {ch<=0&&<Assistant visit={go} personal={info}/>}
+   {ch<=0&&<Assistant visit={navigate} personal={info} quick={quick}/>}
    <button className="menu" ref={trigger} onClick={()=>expand(!menu)} aria-expanded={menu} aria-label="Navigation">{menu?<X/>:<Menu/>}</button>
   </div>
  </header>
- {quick&&<Overview info={info}/>}
+ {quick&&<Overview info={info} entry={entry} highlight={highlight}/>}
  {(ch===0||crossing)&&<main className={crossing?"explorer crossing":"explorer"} aria-hidden={crossing}>
  <City atDoor={()=>{if(flight>=0)show(flight,true)}} seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
   <section className="intro">

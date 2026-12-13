@@ -2,6 +2,8 @@
 
 Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The review branch contains project evidence and omits personal documents, contact details and academic records.
 
+In Quick Overview, header links jump between sections of the same page. The current selection and open project details stay in place. Choose **Campus** to return to the 3D map.
+
 ## Run locally
 
 Use Node 22.18+ or Node 24.
@@ -17,7 +19,7 @@ For the production export, run `npm run build` and then `npm start`. Open http:/
 
 Choose **Explore My World** to approach the lobby and walk through sliding glass doors. Selecting a campus destination follows the same skippable approach. The camera frames the entrance before the matching glass doors open. Header links, the campus map, direct routes and reduced motion bypass the walk. The campus also supports selecting a building, a labeled pin or a map location. Drag to orbit and scroll to zoom. Open **View** for rotation, zoom and reset. The pause control stops motion. The same sunset lighting, illuminated windows and brass accents carry through to the rooftop.
 
-Scroll, swipe up or use the arrow keys to follow a continuous campus route. The welcome lobby leads directly to a hall with ten physical displays. Continue after the tenth project to reach the lab and the remaining destinations. Select an object or the next destination below the display to advance. Open a label to inspect details in a full reading view, then return at the same exhibit. Escape closes the reading view or returns to campus.
+Scroll, swipe up or use the arrow keys to follow a continuous campus route. The welcome lobby leads directly to a hall with ten physical displays. Continue after the tenth project to reach the lab and the remaining destinations. Select an object or the next destination beneath the caption to advance. Open a label to inspect details in a full reading view, then return at the same exhibit. Escape closes the reading view or returns to campus.
 
 Select the stop number for the map, sound and motion preferences. Blue indicates the current stop. Green checks mark locations visited this session. Sound is off by default. Enabling it creates local Web Audio effects for indoor ambience, doors, footsteps, interface interactions and rooftop wind. A remembered preference requires a new tour interaction after reload. If storage is unavailable, an in-memory flag lasts until the page reloads. The reading view and controls also work without WebGL.
 

@@ -4,7 +4,7 @@ import {ArrowUpRight,X,Sparkles,ArrowUp} from "lucide-react"
 import {answer,prompts} from "../lib/answers"
 import type {Personal} from "../lib/districts"
 
-export default function Assistant({visit,personal}:{visit:(i:number)=>void;personal:Personal}){
+export default function Assistant({visit,personal,quick}:{quick:boolean;visit:(i:number)=>void;personal:Personal}){
  const dialog=useRef<HTMLDialogElement>(null)
  const [query,change]=useState(""),[asked,ask]=useState("")
  const results=personal.school&&/university|education|college/i.test(asked)?
@@ -20,6 +20,6 @@ export default function Assistant({visit,personal}:{visit:(i:number)=>void;perso
    <input autoFocus aria-label="Portfolio question" value={query} onChange={e=>change(e.target.value)} placeholder="Which projects use Python?" maxLength={200}/>
    <button aria-label="Search portfolio" disabled={!query.trim()}><ArrowUp/></button>
   </form>
-  <div className="results" aria-live="polite">{asked&&(results.length?results.map(r=><a key={r.text} href={r.href} onClick={e=>{if(r.href.startsWith("#")){e.preventDefault();visit(r.href==="#education"?5:r.href==="#experience"?4:6)}dialog.current?.close()}}>{r.text}<ArrowUpRight size={18}/></a>):<p>No matching evidence. Try a project name or a suggested question.</p>)}</div>
+  <div className="results" aria-live="polite">{asked&&(results.length?results.map(r=><a key={r.text} href={quick&&r.href.startsWith("#")?"#overview/"+r.href.slice(1):r.href} onClick={e=>{if(r.href.startsWith("#")){e.preventDefault();visit(r.href==="#education"?5:r.href==="#experience"?4:6)}dialog.current?.close()}}>{r.text}<ArrowUpRight size={18}/></a>):<p>No matching evidence. Try a project name or a suggested question.</p>)}</div>
  </dialog></>
 }

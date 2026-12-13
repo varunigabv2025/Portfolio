@@ -41,7 +41,7 @@ export function exhibits(ch:number,info:Personal):Exhibit[]{
   {title:"Applied AI",caption:"ResearchMate AI · SkillGap",detail:"I test what a model improves and what it costs. Reranking found more relevant passages in the top five, but made responses slower."},
   {title:"Software systems",caption:"GoTask · Feedants",detail:"I use worker pools and database transactions to handle competing requests, from processing jobs to reserving the last place in a competition."}]
  case 2:return all.map(p=>({title:p.name,caption:p.status,detail:p.summary}))
- case 3:return subjects.map(t=>{const m=all.filter(p=>p.stack.includes(t));return {title:t,caption:m.map(p=>p.name.split(" ")[0]).join(" · "),detail:m.map(p=>p.name).join(", ")+". Explore the graph to see how each project uses this technology."}})
+ case 3:return subjects.map(t=>{const m=all.filter(p=>p.stack.includes(t));return {title:t,caption:m.map(p=>p.name.split(" ")[0]).join(" · "),detail:m.length===1?m[0].summary:"Explore the skill graph to see how these "+m.length+" projects use "+t+"."}})
  case 4:return (info.experience||experience).map(e=>({title:e.name,caption:e.date,detail:e.detail}))
  case 5:return [{title:info.school||"Computer science",caption:info.years||"Artificial intelligence & machine learning",detail:info.degree||"I study how algorithms, machine learning and data systems work together."},
   {title:"Applied learning",caption:"Model evaluation",detail:"SkillGap uses cross-validation to compare classifiers. SentryLight evaluates how well a vision model distinguishes two vehicle classes."}]

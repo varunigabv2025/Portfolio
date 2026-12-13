@@ -54,7 +54,7 @@ export function useMuseumWalk(stops:Stop[],ch:number,follow:(n:number)=>void,qui
  },[step])
  const gesture={
   onPointerDownCapture(e:PointerEvent<HTMLDivElement>){
-   const region=(e.target as HTMLElement).closest<HTMLElement>(".script")
+   const region=(e.target as HTMLElement).closest<HTMLElement>(".story")
    if(region&&region.scrollHeight>region.clientHeight+1){touch.current=null;return}
    touch.current=e.pointerType==="touch"&&e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
    suppress.current=0

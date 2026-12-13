@@ -37,9 +37,9 @@ try {
     const box=await cue.boundingBox(),footer=await page.locator(".wayfinding").boundingBox()
     assert.ok(box.height>=44&&box.x>=0&&box.x+box.width<=width&&box.y+box.height<footer.y)
     assert.ok(await cue.evaluate(el=>{
-      const r=el.getBoundingClientRect(),p=document.querySelector(".script").getBoundingClientRect()
-      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&(r.right<=p.left||r.left>=p.right||r.bottom<=p.top||r.top>=p.bottom)
-    }),"Exhibit action is visible beside the content")
+      const r=el.getBoundingClientRect(),p=document.querySelector(".story").getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&r.top>=p.bottom-1&&Math.abs(r.left-p.left)<2
+    }),"Exhibit action sits beneath the caption")
   }
   const title=page.locator(".caption h1")
   const waitTitle=async name=>page.waitForFunction(s=>document.querySelector(".caption h1")?.textContent===s,name)
@@ -146,6 +146,28 @@ try {
    if(href.startsWith("#overview/"))assert.equal(await page.locator("#summary-"+href.split("/")[1]).count(),1)
    else if(!href.startsWith("#"))assert.equal(new URL(href).protocol,"https:")
   }
+  const overviewLink=async slug=>{
+   if(await button("Navigation").isVisible())await button("Navigation").click()
+   const link=page.locator('.chapters a[href="#overview/'+slug+'"]')
+   await link.click()
+   await page.waitForFunction(s=>document.querySelector(".chapters [aria-current]")?.hash==="#overview/"+s,slug)
+   assert.equal(await page.locator("canvas,.museum,.city").count(),0)
+   const section=await page.locator("#summary-"+slug).boundingBox()
+   assert.ok(section.y>=(await page.locator("header").boundingBox()).height-1&&section.y<page.viewportSize().height,slug)
+  }
+  await overviewLink("certifications")
+  await button("SQL (Basic)").click()
+  await overviewLink("projects")
+  await overviewLink("certifications")
+  assert.equal(await button("SQL (Basic)").getAttribute("aria-pressed"),"true")
+  await overviewLink("skills")
+  await page.goBack()
+  await page.waitForFunction(()=>document.activeElement?.id==="summary-certifications")
+  await page.goForward()
+  await page.waitForFunction(()=>document.activeElement?.id==="summary-skills")
+  await page.keyboard.press("Escape")
+  assert.equal(await page.locator(".overview").count(),1)
+  console.log("Overview section links, selection and history passed",width)
   await button("PyTorch").focus()
   await page.keyboard.press("Enter")
   assert.match(await page.locator(".graph").innerText(),/SentryLight/)

@@ -6,8 +6,8 @@ import {chapters} from "./districts"
 import type {Exhibit} from "./exhibits"
 
 const tau=Math.PI*2
-const accents=["","#ffd693","#ffb460","#57f4c7","#b9d8ff","#f9c98e","#ffda8b","#ff7e58","#fbbea1"]
-const floorColors=["","#adbabb","#576175","#3b5861","#baa38d","#9b6952","#ddb583","#48526c","#be926f"]
+const accents=["","#ffd693","#ffb460","#57f4c7","#ffcb88","#f9c98e","#ffda8b","#ff7e58","#fbbea1"]
+const floorColors=["","#adbabb","#66564a","#3b5861","#baa38d","#9b6952","#ddb583","#5a3c33","#be926f"]
 function surface(w:number,h:number){
  const el=document.createElement("canvas")
  el.width=w;el.height=h
@@ -22,8 +22,8 @@ export function displayTexture(ch:number,index:number,item:Exhibit){
  const {ctx,map}=surface(1200,630)
  const accent=accents[ch],light=ch===6||ch===5
  const bg=ctx.createLinearGradient(0,0,1200,420)
- bg.addColorStop(0,light?"#f6edd9":"#081326")
- bg.addColorStop(1,["","#254459","#523425","#0f585b","#284b72","#d4b999","#efe1bd","#7e2c41"][ch])
+ bg.addColorStop(0,light?"#f6edd9":"#191411")
+ bg.addColorStop(1,["","#57392c","#523425","#0f585b","#60372a","#d4b999","#efe1bd","#7e2c41"][ch])
  ctx.fillStyle=bg;ctx.fillRect(0,0,1200,630)
  ctx.strokeStyle=light?"#aa7944":"#ffffff47";ctx.lineWidth=2
  ctx.strokeRect(28,28,1144,574)
@@ -111,7 +111,7 @@ function sceneSky(roof:boolean){
 
 export function createHall(ch:number,compact:boolean){
  const root=new T.Group(),accent=accents[ch],roof=ch===8
- const black="#172231",walnut="#8b5136",oak="#cd9463",gold="#cc9455",cream="#efe4d1"
+ const black="#211d1b",walnut="#8b5136",oak="#cd9463",gold="#cc9455",cream="#efe4d1"
  const batches=new Map<string,{matrix:T.Matrix4;color:T.Color}[]>()
  const shape=new T.Object3D()
  let seed=100+ch
@@ -282,7 +282,7 @@ export function createHall(ch:number,compact:boolean){
    box(0,4.3,-9,32,9,.45,black)
    for(let i=-32;i<32;i++)box(i*.44,4,-8.68,.16,8,.27,"#2f4158")
   }
-  box(0,H+.14,1,30,.23,24,night?"#15202c":cream)
+  box(0,H+.14,1,30,.23,24,night?"#241e19":cream)
   for(let x=-13;x<14;x+=night?1.54:.45){
    box(x,H-.14,0,night?.17:.14,.29,22,night?steelBlue:ch===6?gold:oak)
   }
@@ -336,7 +336,7 @@ export function createHall(ch:number,compact:boolean){
      box(x,1,z,2.45,.11,1.07,oak)
      for(const d of [-1,1])box(x+d, .48,z,.068,.96,.86,black)
      box(x,1.51,z,1.15,.64,.075,black)
-     light(x,1.51,z+.04,1.07,.56,.01,i%2?accent:"#789cc2")
+     light(x,1.51,z+.04,1.07,.56,.01,i%2?accent:"#ce9060")
      box(x,1.17,z,.088,.23,.1,black);seat(x+.29,z+.97,.8,"#3b596c")
      pendant(x,z-.3,4.95,.5)
     }
@@ -380,12 +380,12 @@ export function createHall(ch:number,compact:boolean){
     frame(3.5,3.28,-3.4,6.2,3.25,black)
     for(const d of [-1,1])for(let i=0;i<6;i++){
      const x=3.46+d*(4.3+i*.83)
-     box(x,.27+i*.38,-1,.88,.48+i*.76,12,"#273349")
+     box(x,.27+i*.38,-1,.88,.48+i*.76,12,"#352521")
      light(x,.55+i*.76,-1,.83,.038,12,accent)
      for(let j=0;j<11;j++)box(x,.78+i*.76,-5.7+j*.92,.65,.38,.73,j%3===0?"#c96047":"#652843")
     }
-    for(let i=0;i<3;i++)plinth(3.53,-1.79,6.4-i*.54,.22+i*.16,"#2d3551")
-    for(let i=0;i<12;i++)light(3.5,5.75+i*.15,-3.5+i*.52,8.27,.032,.09,i%2?"#97e1ff":accent)
+    for(let i=0;i<3;i++)plinth(3.53,-1.79,6.4-i*.54,.22+i*.16,"#362823")
+    for(let i=0;i<12;i++)light(3.5,5.75+i*.15,-3.5+i*.52,8.27,.032,.09,i%2?"#ffe0a8":accent)
    }
  }
  const meshes:T.InstancedMesh[]=[]

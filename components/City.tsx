@@ -23,15 +23,15 @@ type Select={seen:number[];active:number;visit:(i:number)=>void}
 export function MapPlan({active,visit,seen,large=false}:Select&{large?:boolean}){
  return <div className={large?"plan atlas":"plan"} aria-label={large?"District map":"Mini-map"} role="group">
  <svg viewBox="0 0 300 225" preserveAspectRatio="none" aria-hidden="true">
- <rect width="300" height="225" fill="#b7ddea"/>
- <path d="M5 4H295V144H5ZM5 165H244V220H5Z" fill="#e4ede3"/>
- <path d="M100 0V225M200 0V225M0 75H300" stroke="white" strokeWidth="9"/>
- {districts.map((d,i)=><rect key={i} rx="5" x={120+Math.sign(d.x)*96} y={96.5+Math.sign(d.z)*72} width="60" height="32" fill={i===active?"#a6bff8":"#c7d4d4"}/>)}
+ <rect width="300" height="225" fill="#594534"/>
+ <path d="M5 4H295V144H5ZM5 165H244V220H5Z" fill="#372e28"/>
+ <path d="M100 0V225M200 0V225M0 75H300" stroke="#8f7658" strokeWidth="9"/>
+ {districts.map((d,i)=><rect key={i} rx="5" x={120+Math.sign(d.x)*96} y={96.5+Math.sign(d.z)*72} width="60" height="32" fill={i===active?"#cf9754":"#62513e"}/>)}
  </svg>
  {districts.map((d,i)=>{const Icon=icons[i];return <button key={i} style={{left:50+Math.sign(d.x)*32+"%",top:50+Math.sign(d.z)*32+"%"}} data-seen={seen.includes(i)} aria-current={i===active?"location":undefined} aria-label={"Map · "+d.title+(seen.includes(i)?" · visited":"")} title={d.label+(seen.includes(i)?" · visited":"")} onClick={()=>visit(i)}><Icon size={large?22:17}/>{large&&d.label}{seen.includes(i)&&<span className="visited"><Check size={11}/></span>}</button>})}
  </div>
 }
-export function City({view,change,visit,children,mounted,seen}:{seen:number[];mounted:boolean;view:CameraView;change:(v:CameraView)=>void;visit:(n:number)=>void;children:ReactNode}){
+export function City({view,change,visit,children,mounted,seen,atDoor}:{atDoor:()=>void;seen:number[];mounted:boolean;view:CameraView;change:(v:CameraView)=>void;visit:(n:number)=>void;children:ReactNode}){
  const [mode,set]=useState<"init"|"3d"|"map">("init"),[live,show]=useState(false)
  const [hover,highlight]=useState(-1),[running,run]=useState(true),[reduced,reduce]=useState(false)
  const fallback=useCallback(()=>{set("map");show(false)},[])
@@ -50,7 +50,7 @@ export function City({view,change,visit,children,mounted,seen}:{seen:number[];mo
  const zoom=(factor:number)=>change({...view,zoom:clampZoom(view.zoom*factor)})
  return <div className={"city "+(active>=0?"inside ":"")+(live?"live":"flat")}>
   <div className="viewport" aria-hidden="true">
-   {mode==="3d"&&<Guard fail={fallback}><Suspense fallback={null}><Scene {...{view,change,visit,hover,highlight,ready,running,reduced,fallback}}/></Suspense></Guard>}
+   {mode==="3d"&&<Guard fail={fallback}><Suspense fallback={null}><Scene {...{view,change,visit,hover,highlight,atDoor,ready,running,reduced,fallback}}/></Suspense></Guard>}
   </div>
   <div className="mist"/>
   {!live&&<MapPlan active={active} visit={visit} seen={seen} large/>}

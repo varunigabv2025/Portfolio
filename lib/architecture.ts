@@ -257,7 +257,7 @@ export function buildCity(small:boolean){
     put("box",-2.32+i*.42,h,0,.53,.32,3.28,stone,0,0,-.21)
     put("box",-2.32+i*.42,h/2,1.42,.12,h,.13,white,0,-.15)
    }
-   disc(0,.29,1.94,.69,.21,stone);put("hoop",0,1,2,.99,1.49,.99,bronze,.22)
+   disc(-1.48,.29,1.94,.69,.21,stone);put("hoop",-1.48,1,2,.99,1.49,.99,bronze,.22)
   }else{
    disc(0,.18,0,1.68,.36,stone)
    put("drum",0,.8,0,2.95,.94,2.95,white)
@@ -271,8 +271,12 @@ export function buildCity(small:boolean){
   const front=a.door
   box(0,.73,front,1.22,1.16,.24,dark)
   for(const q of [-1,1]){
-    box(q*.266,.68,front+.135,.486,.97,.045,"#427999")
-    box(q*.072,.68,front+.18,.022,.24,.026,white)
+    box(q*.266,.68,front+.135,.508,.97,.045,"#45352c")
+    put("lamp",q*.014,.68,front+.162,.008,.97,.009,"#f6c980")
+    for(const line of [-.12,.12])put("lamp",q*.266,.68+line,front+.16,.49,.005,.004,"#b28d5b")
+    // Slender highlights in the smoked glass stay behind the brass fittings.
+    for(const edge of [.28,.32,.33])put("box",q*edge,.68,front+.16+edge*.01,.004,.956,.003,"#a17c54",0,-.28)
+    put("lamp",q*.072,.68,front+.18,.014,.24,.026,"#f5dba9")
     box(q*.587,.73,front+.21,.072,1.16,.11,bronze)
   }
   box(0,1.31,front+.23,1.47,.088,.66,stone)

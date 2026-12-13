@@ -14,9 +14,9 @@ export const districts = [
   {x:0,z:0,h:4.1,door:2.19},
   {x:0,z:-8,h:9.45,door:1.72},
   {x:-8,z:0,h:4.4,door:1.72},
-  {x:8,z:0,h:2.9,door:2.08},
+  {x:8,z:0,h:2.9,door:2.62},
   {x:-8,z:-8,h:4.8,door:1.25},
-  {x:8,z:-8,h:5.5,door:1.54},
+  {x:8,z:-8,h:5.5,door:1.79},
   {x:-8,z:8.8,h:2.7,door:1.59},
   {x:3,z:8.8,h:5,door:1.49}
 ].map((geometry,i)=>{

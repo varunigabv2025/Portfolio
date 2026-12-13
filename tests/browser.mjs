@@ -30,6 +30,17 @@ try {
     console.log("axe",width,JSON.stringify(findings))
     errors.push(...findings)
   }
+  const checkCue=async()=>{
+    const cue=page.locator(".continue")
+    await cue.waitFor()
+    assert.match(await cue.innerText(),width<760?/Swipe up or tap/:/Scroll or click/)
+    const box=await cue.boundingBox(),footer=await page.locator(".wayfinding").boundingBox()
+    assert.ok(box.height>=44&&box.x>=0&&box.x+box.width<=width&&box.y+box.height<footer.y)
+    assert.ok(await cue.evaluate(el=>{
+      const r=el.getBoundingClientRect(),p=document.querySelector(".script").getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&(r.right<=p.left||r.left>=p.right||r.bottom<=p.top||r.top>=p.bottom)
+    }),"Exhibit action is visible beside the content")
+  }
   const title=page.locator(".caption h1")
   const waitTitle=async name=>page.waitForFunction(s=>document.querySelector(".caption h1")?.textContent===s,name)
   await page.goto(url)
@@ -62,6 +73,7 @@ try {
   if(width===1440)await page.locator(".skipMotion").evaluate(b=>b.click())
   await page.locator(".room1.rendered").waitFor()
   assert.equal(await page.locator(".station,.marks,.rail,.hold").count(),0)
+  await checkCue()
   assert.match(await page.locator(".continue").innerText(),/Projects/)
   if(width===390){
    const session=await page.context().newCDPSession(page)
@@ -75,6 +87,7 @@ try {
   }else await page.locator(".continue").click()
   await waitTitle("ResearchMate AI")
   await page.waitForTimeout(700)
+  await checkCue()
   assert.match(await page.locator(".script small").innerText(),/01.*10/)
   await widthCheck()
   await audit()
@@ -142,6 +155,27 @@ try {
   await audit()
   await page.keyboard.press("Escape")
   await page.locator(".overview").waitFor()
+  if(width===1440||width===390){
+    await page.locator(".mode").click()
+    await page.locator("#pin-1").click()
+    if(width===1440){
+      await page.locator(".city.inside").waitFor()
+      await page.locator(".room2.entering").waitFor()
+    }else assert.equal(await page.locator(".skipMotion").count(),0)
+    await page.locator(".room2.rendered:not(.entering)").waitFor()
+    await page.locator(".crossing").waitFor({state:"detached"})
+    await checkCue()
+    await page.locator(".continue").click()
+    await waitTitle("SkillGap Intelligence Engine")
+    await page.goto(url+"#hackathons")
+    await page.locator(".room7.rendered").waitFor()
+    await checkCue()
+    await button("View events").click()
+    assert.equal(await page.locator(".detailsPage .milestone").count(),3)
+    await audit()
+    await button("Back to tour").click()
+    console.log("Tower entrance, navigation cue and event details passed",width)
+  }
   if(width===360){
     await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null})
     await page.goto("about:blank")

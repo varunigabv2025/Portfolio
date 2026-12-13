@@ -1,6 +1,6 @@
 "use client"
 import {useCallback,useLayoutEffect,useEffect,useRef,useMemo,useState,lazy,Suspense} from "react"
-import {Check,MapPin,ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
+import {Check,MapPin,Mouse,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Medal,Pause,Play} from "lucide-react"
 import {Sound} from "../components/Sound"
 import {MapPlan,City,Guard,supportsWebGL} from "../components/City"
 import Assistant from "../components/Navigation"
@@ -77,7 +77,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  const label=["","Welcome lobby","Projects","Skills","Experience","Education","Certifications","Hackathons","Rooftop lounge"][ch]
  const nextLabel=!next?"Return to campus":next.hall!==ch?chapters[next.hall].label+(ch===1?" · 10 projects":""):next.item.title
  const unavailable=useCallback(()=>{fail(true);reveal()},[reveal])
- const onReady=useCallback(()=>{ready(true);reveal()},[reveal])
+ const onReady=useCallback(()=>ready(true),[])
  useLayoutEffect(()=>{
   const region=walk.current?.querySelector<HTMLElement>(".script")
   if(!region)return
@@ -112,18 +112,22 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  {ch===8?<Contact info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","View events"][ch]} <ArrowUpRight size={16}/></button>}
  </div>
  </div>
+ <button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
+  {next?<><span className="cueIcon"><ArrowDown className="scrollHint" size={20}/><ArrowUp className="swipeHint" size={20}/></span>
+   <span className="cueText"><span className="scrollHint"><Mouse size={13}/>Scroll or click to continue</span>
+   <span className="swipeHint">Swipe up or tap to continue</span>
+   <b>{nextLabel}</b></span></>:<><Map size={17}/>{nextLabel}</>}
+ </button>
  </section>
  <div className="stops" aria-hidden="true">{stops.map((_,i)=><div key={i}/>)}</div>
  </div>
  <footer className="wayfinding">
- <button className="expandMap" onClick={expandMap} aria-label="Campus map"><MapPin size={17}/>Stop {two(ch-1)} / 08</button>
- <button className="continue" onClick={()=>next?step(1):home()}>
- <span>{next?<><span className="scrollHint">Scroll to</span><span className="swipeHint">Swipe up for</span></>:""}</span>
- <b>{nextLabel}</b>{next?<ArrowDown size={17}/>:<Map size={17}/>}</button>
+ <button className="expandMap" onClick={expandMap} aria-label="Campus map"><MapPin size={17}/>Campus map</button>
+ <span className="stopNumber">Stop {two(ch-1)} / 08</span>
  <div className="routeLine"><div style={{width:100*(position+1)/stops.length+"%"}}/></div>
  </footer>
  <dialog ref={details} className="detailsPage" aria-label={label+" details"} onClose={()=>{read(false);walk.current?.focus({preventScroll:true})}}>
- <div className="backBar"><button onClick={()=>details.current?.close()}><ArrowLeft size={18}/> Back to tour</button></div>
+ <div className="backBar"><button onClick={()=>details.current?.close()}><ArrowLeft size={18}/> Back to tour</button><small>{chapters[ch].room}</small></div>
  {reading&&<section className="reading" id="read"><Content {...{ch,info,index,select}}/></section>}
  </dialog>
  </main>
@@ -155,19 +159,20 @@ export default function Home(){
   follow(n);restart(i=>i+1);fly(-1);cross(walk);if(!walk)change(startView);expand(false)
   window.scrollTo({top:0,behavior:"instant"})
   cut(!walk)
-  if(walk)after.current=window.setTimeout(()=>{cut(true);reveal()},4200)
+  if(walk)after.current=window.setTimeout(()=>{cut(true);reveal()},6500)
   requestAnimationFrame(()=>document.querySelector<HTMLElement>("main h1")?.focus({preventScroll:true}))
  },[reveal,follow])
  const go=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);expand(false)
   const hash=n<0?"overview":chapters[n].slug
   if(location.hash!=="#"+hash)history.pushState(null,"","#"+hash)
-  if(walk&&n>0&&ch===0&&!reduced&&document.querySelector(".city.live")){
+  if(walk&&n>0&&ch===0&&!reduced&&!paused&&document.querySelector(".city.live")){
    void import("../components/Interior")
    change({...startView,active:chapters[n].building});fly(n)
-   timer.current=window.setTimeout(()=>show(n,true),1050)
+   // Only a lost or stalled canvas should need the safety timeout.
+   timer.current=window.setTimeout(()=>show(n),6500)
   }else show(n)
- },[ch,reduced,show])
+ },[ch,reduced,paused,show])
  useEffect(()=>{
   function route(){
    const [hash,anchor]=location.hash.slice(1).split("/")
@@ -175,7 +180,7 @@ export default function Home(){
    if(anchor)requestAnimationFrame(()=>document.getElementById("summary-"+anchor)?.scrollIntoView())
   }
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
-  const motion=()=>reduce(mq.matches)
+  const motion=()=>{reduce(mq.matches);if(mq.matches){cut(true);reveal()}}
   const init=requestAnimationFrame(()=>{
    try{
     const saved=JSON.parse(sessionStorage.getItem("tour.visits")||"[]")
@@ -190,7 +195,7 @@ export default function Home(){
   })
   window.addEventListener("hashchange",route);mq.addEventListener("change",motion)
   return ()=>{cancelAnimationFrame(init);clearTimeout(timer.current);clearTimeout(after.current);window.removeEventListener("hashchange",route);mq.removeEventListener("change",motion)}
- },[show])
+ },[show,reveal])
  useEffect(()=>{
   function key(e:KeyboardEvent){
    if(e.key!=="Escape"||document.querySelector("dialog[open]"))return
@@ -199,10 +204,15 @@ export default function Home(){
   document.addEventListener("keydown",key)
   return ()=>document.removeEventListener("keydown",key)
  },[menu,go])
- function skipFlight(){if(flight>=0)show(flight);if(crossing)reveal();cut(true)}
+ function skipFlight(){
+  clearTimeout(after.current)
+  if(flight>=0)show(flight)
+  if(crossing)reveal()
+  cut(true)
+ }
  const current=flight>=0?flight:ch
  return <>
- <header className={quick?"navigation":"navigation visiting"}>
+ <header className="navigation visiting">
   <button className="wordmark" onClick={()=>go(0)} aria-label="Campus home"><span>{info.name?"VB":<Layers/>}</span>{info.name||"Portfolio"}</button>
   <nav className={menu?"chapters open":"chapters"} aria-label="Chapters">
    {chapters.map((c,i)=><a key={c.slug} href={"#"+c.slug} aria-current={current===i?"page":undefined} onClick={e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(i)}}}>{c.label}</a>)}
@@ -216,7 +226,7 @@ export default function Home(){
  </header>
  {quick&&<Overview info={info}/>}
  {(ch===0||crossing)&&<main className={crossing?"explorer crossing":"explorer"} aria-hidden={crossing}>
- <City seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
+ <City atDoor={()=>{if(flight>=0)show(flight,true)}} seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
   <section className="intro">
    <small><i/>{person.role}</small>
    <h1 tabIndex={-1}>{info.name||"Engineering portfolio"}<em>.</em></h1>

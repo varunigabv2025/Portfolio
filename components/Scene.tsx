@@ -8,7 +8,7 @@ import {districts,type CameraView,clampZoom} from "../lib/districts"
 export type SceneProps={
  view:CameraView; change:(v:CameraView)=>void; visit:(id:number)=>void
  hover:number; highlight:(id:number)=>void; running:boolean; reduced:boolean
- ready:()=>void; fallback:()=>void
+ atDoor:()=>void; ready:()=>void; fallback:()=>void
 }
 
 function Districts(props:SceneProps){
@@ -20,12 +20,12 @@ function Districts(props:SceneProps){
  const clock=useRef(0)
  const pose=useRef({x:0,z:0,y:0,angle:.54,zoom:1,focus:0})
  const first=useRef(true)
- const approach=useRef({time:0,from:{x:0,z:0,y:0,angle:.54,zoom:1,focus:0}})
+ const approach=useRef({time:0,done:false,from:{x:0,z:0,y:0,angle:.54,zoom:1,focus:0}})
  useEffect(()=>()=>city.release(),[city])
  // A demand-driven canvas has no animation timer while paused. Redraw on every camera command.
  useEffect(()=>{invalidate()},[view,size.width,size.height,reduced,invalidate])
  useEffect(()=>{
-  city.highlight(hover>=0?hover:view.active)
+  city.highlight(view.active<0?hover:-1)
   invalidate()
  },[city,hover,view.active,invalidate])
  useEffect(()=>{
@@ -35,10 +35,10 @@ function Districts(props:SceneProps){
   return ()=>canvas.removeEventListener("webglcontextlost",fallback)
  },[gl,city,fallback])
  useEffect(()=>{
-  if(!running||reduced)return
+  if(!running||reduced||view.active>=0)return
   const timer=setInterval(()=>{if(!document.hidden)invalidate()},small?65:40)
   return ()=>clearInterval(timer)
- },[running,reduced,invalidate,small])
+ },[running,reduced,invalidate,small,view.active])
  useEffect(()=>{
   const canvas=gl.domElement
   const ray=new T.Raycaster()
@@ -106,28 +106,35 @@ function Districts(props:SceneProps){
     }else p[k]=target[k]
   }
   const trip=approach.current
-  if(!a){trip.time=0;trip.from={...p}}
+  if(!a){trip.time=0;trip.done=false;trip.from={...p}}
   let t=0
   if(a){
-   if(!trip.time)trip.time=performance.now()
-   t=Math.min(1,(performance.now()-trip.time)/1010)
-   const k=t*t*(3-2*t),near=k*k
-   const from=trip.from
-   p.x=T.MathUtils.lerp(from.x,a.x,k)
-   p.z=T.MathUtils.lerp(from.z,a.z,k)+a.door*near
-   p.y=.73*k+Math.sin(Math.PI*k)*a.h*.27
-   p.angle=(1-k)*(from.angle%(Math.PI*2))
-   p.focus=k
+   // Keep a long GPU frame from skipping straight through the approach.
+   trip.time+=Math.min(delta,.095)
+   t=reduced?1:Math.min(1,trip.time/1.42)
+   // Settle on the building first, then descend and push in along the door normal.
+   const from=trip.from,aim=T.MathUtils.smootherstep(t,0,.79)
+   const descend=T.MathUtils.smootherstep(t,.21,.91)
+   const yaw=Math.atan2(Math.sin(from.angle),Math.cos(from.angle))
+   p.x=T.MathUtils.lerp(from.x,a.x,aim)
+   p.z=T.MathUtils.lerp(from.z,a.z,aim)+a.door*descend
+   p.y=.68*aim+Math.sin(Math.PI*aim)*a.h*.32
+   p.angle=yaw*(1-aim)
+   p.focus=descend
    p.zoom=from.zoom
    moving=t<1
   }
-  const pitch=T.MathUtils.lerp(small?.695:.615,.055,p.focus)
+  const pitch=T.MathUtils.lerp(small?.695:.615,0,p.focus)
   // Reserve a little extra space for the hero and the west quay label on tablets.
   const center=small?.5:T.MathUtils.mapLinear(T.MathUtils.clamp(w,1090,1440),1090,1440,.677,.655)
   const cx=T.MathUtils.lerp(center,.5,p.focus)
   const cy=T.MathUtils.lerp(small?.665:.616,.5,p.focus)
-  const units=T.MathUtils.lerp(Math.max(small?31:43,w/h*(small?49:25.5))/p.zoom,1.21,p.focus)
-  cam.near=a?Math.max(.1,55-units*1.02):.1
+  const wide=Math.max(small?31:43,w/h*(small?49:25.5))/p.zoom
+  // Logarithmic zoom avoids rushing the last few metres. Both cameras end
+  // and start with the same door seam and handle spacing on every aspect.
+  const zoom=T.MathUtils.smoothstep(t,.13,1)
+  const units=wide*Math.pow(Math.min(1,w/h)/wide,zoom)
+  cam.near=a?Math.max(.1,55-Math.max(.66,units*.55)):.1
   cam.left=-units*cx;cam.right=units*(1-cx)
   cam.top=units*h/w*cy;cam.bottom=units*h/w*(cy-1)
   cam.position.set(p.x+Math.sin(p.angle)*Math.cos(pitch)*55,p.y+Math.sin(pitch)*55,p.z+Math.cos(p.angle)*Math.cos(pitch)*55)
@@ -151,6 +158,7 @@ function Districts(props:SceneProps){
    }
   }
   if(first.current){first.current=false;ready()}
+  if(a&&t===1&&!trip.done){trip.done=true;props.atDoor()}
   if(moving)invalidate()
  })
  return <>

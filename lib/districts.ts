@@ -31,6 +31,14 @@ export const paths = [
 export const clampZoom=(n:number)=>Math.max(.78,Math.min(n,2.25))
 export type CameraView={angle:number;zoom:number;active:number}
 export const startView:CameraView={angle:.54,zoom:1,active:-1}
+export const campusPitch={desktop:.615,phone:.695}
+// Project each roof onto the starting camera's right and down axes, in world
+// units. CSS supplies the responsive scale before the WebGL bundle arrives.
+export const roofOffsets=districts.map(({x,z,h})=>{
+ const sin=Math.sin(startView.angle),cos=Math.cos(startView.angle)
+ const down=(pitch:number)=>Number(((sin*x+cos*z)*Math.sin(pitch)-h*Math.cos(pitch)).toFixed(6))
+ return {"--roof-x":Number((cos*x-sin*z).toFixed(6)),"--roof-y":down(campusPitch.desktop),"--phone-y":down(campusPitch.phone)}
+})
 export type Personal = {
  phone?:string;email?:string;
  years?:string;name?:string;school?:string;degree?:string;github?:string;linkedin?:string;resume?:string;

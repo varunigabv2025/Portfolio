@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef} from "react"
 import {Canvas,useFrame,useThree} from "@react-three/fiber"
 import * as T from "three"
 import {buildCity} from "../lib/architecture"
-import {districts,type CameraView,clampZoom} from "../lib/districts"
+import {districts,type CameraView,clampZoom,campusPitch,startView} from "../lib/districts"
 
 export type SceneProps={
  view:CameraView; change:(v:CameraView)=>void; visit:(id:number)=>void
@@ -15,12 +15,15 @@ function Districts(props:SceneProps){
  const {view,hover,running,reduced,change,highlight,visit,ready,fallback}=props
  const {size,gl,invalidate,camera}=useThree()
  const small=size.width<760
+ const portrait=small&&(size.width<520||size.height>=482)
  const city=useMemo(()=>buildCity(small),[small])
  const pointer=useRef({x:0,y:0,angle:0,drag:false,down:false})
  const clock=useRef(0)
- const pose=useRef({x:0,z:0,y:0,angle:.54,zoom:1,focus:0})
+ const origin={x:0,z:0,y:0,angle:startView.angle,zoom:startView.zoom,focus:0}
+ const pose=useRef(origin)
  const first=useRef(true)
- const approach=useRef({time:0,done:false,from:{x:0,z:0,y:0,angle:.54,zoom:1,focus:0}})
+ const projecting=useRef(false)
+ const approach=useRef({time:0,done:false,from:{...origin}})
  useEffect(()=>()=>city.release(),[city])
  // A demand-driven canvas has no animation timer while paused. Redraw on every camera command.
  useEffect(()=>{invalidate()},[view,size.width,size.height,reduced,invalidate])
@@ -124,12 +127,12 @@ function Districts(props:SceneProps){
    p.zoom=from.zoom
    moving=t<1
   }
-  const pitch=T.MathUtils.lerp(small?.695:.615,0,p.focus)
-  // Reserve a little extra space for the hero and the west quay label on tablets.
-  const center=small?.5:T.MathUtils.mapLinear(T.MathUtils.clamp(w,1090,1440),1090,1440,.677,.655)
+  const pitch=T.MathUtils.lerp(portrait?campusPitch.phone:campusPitch.desktop,0,p.focus)
+  // Interpolate in pixels, matching the CSS clamp used by the still and links.
+  const center=portrait?.5:T.MathUtils.clamp(.586485714+98.66/w,.655,.677)
   const cx=T.MathUtils.lerp(center,.5,p.focus)
-  const cy=T.MathUtils.lerp(small?.665:.616,.5,p.focus)
-  const wide=Math.max(small?31:43,w/h*(small?49:25.5))/p.zoom
+  const cy=T.MathUtils.lerp(portrait?.665:.616,.5,p.focus)
+  const wide=Math.max(portrait?31:43,w/h*(portrait?49:25.5))/p.zoom
   // Logarithmic zoom avoids rushing the last few metres. Both cameras end
   // and start with the same door seam and handle spacing on every aspect.
   const zoom=T.MathUtils.smoothstep(t,.13,1)
@@ -142,7 +145,18 @@ function Districts(props:SceneProps){
   cam.updateProjectionMatrix();cam.updateMatrixWorld()
   if(running&&!reduced)clock.current+=Math.min(.12,delta)
   city.animate(clock.current)
-  if(first.current||moving||!a){
+  // CSS owns the original pose. Only project links while orbiting or zoomed.
+  const home=!a&&!moving&&p.angle===startView.angle&&p.zoom===startView.zoom
+  if(home&&projecting.current){
+   for(const el of document.querySelectorAll<HTMLElement>(".city .pin")){
+    el.style.removeProperty("left")
+    el.style.removeProperty("top")
+    el.style.removeProperty("visibility")
+   }
+   projecting.current=false
+  }
+  if(!a&&!home){
+   projecting.current=true
    const placed:{x:number;y:number;radius:number}[]=[]
    for(const [i,d] of districts.entries()){
     const el=document.getElementById("pin-"+i)
@@ -151,9 +165,9 @@ function Districts(props:SceneProps){
     const x=(1+v.x)*w/2,y=(1-v.y)*h/2
     const radius=w<1090?Math.max(24,7+d.label.length*2.7):15+d.label.length*3.65
     const obscured=placed.some(other=>Math.abs(x-other.x)<radius+other.radius+1&&Math.abs(y-other.y)<44)
-    const outside=x<radius||x>w-radius||y<(small?Math.max(56,h*.345):68)||y>h-32||(!small&&x-radius<w*.35&&y<h*.63)
+    const outside=x<radius||x>w-radius||y<(portrait?Math.max(56,h*.345):68)||y>h-32||(!portrait&&x-radius<w*.35&&y<h*.63)
     el.style.left=x+"px";el.style.top=y+"px"
-    el.style.visibility=a||obscured||outside?"hidden":"visible"
+    el.style.visibility=obscured||outside?"hidden":"visible"
     if(!obscured&&!outside)placed.push({x,y,radius})
    }
   }

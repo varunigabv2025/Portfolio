@@ -656,17 +656,53 @@ body:has(.overview){background:radial-gradient(ellipse 65% 62vh at 90% 0%,#a9652
 .preparing .city{opacity:0;visibility:hidden;pointer-events:none}
 /* Match the default orthographic camera in Scene, including its tablet offset.
    Inline miniatures paint even while the full-resolution still is in flight. */
-.campusStill{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:linear-gradient(#ffc592 35%,#0a2844 85%)}
+.city{
+ container-type:size;
+ --campus-x:clamp(65.5%,calc(58.6485714% + 98.66px),67.7%);
+ --campus-y:61.6%;
+ --unit:min(calc(100cqw / 43),calc(100cqh / 25.5));
+}
+.pin{
+ justify-content:center;
+ left:calc(var(--campus-x) + var(--roof-x) * var(--unit));
+ top:calc(var(--campus-y) + var(--roof-y) * var(--unit));
+}
+.campusStill{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#ffc592 35%,#0a2844 85%)}
 .campusStill img{
- position:absolute;left:clamp(65.5%,calc(74.55143% - 68.514px),67.7%);top:61.6%;
- width:min(calc(100cqw * 66 / 43),calc(100cqh * 66 / 25.5));height:auto;max-width:none;
- aspect-ratio:1980/1512;transform:translate(-65.5%,-61.6%);
- background:url(data:image/webp;base64,UklGRvQCAABXRUJQVlA4IOgCAACwEACdASpwAFYAPwl8s1Qrp6qsqHop0ZAhCUAZk16Wuw6WXFy7tMS0YRVDJwFW0eHQ92V4b0kzNPmtUtVE/vAR7Jnn4mHYbz9g9Hw7xHu6Ra2tKJsTUasAvQJtBDUtbMpOHQ3hlblqhibXn588BvXKabquPmmu3tSTXxvshaq7UWkIouAFlCfmaGfbEugAAP7DgWKkQP5t5G31Yf3Z2i0xtFWkB5w96h5ZndU8XmJpvMDoLpHTHKlSSFZuwHY30/1ordbNTCVIjbQ8pNBDojDVbHNjCk9541in8urfEsajRHJ7VYKmln+viFedMBvhNj6vLit7GkFVzBLLFrU3P/gG37f11AyqRTMHWNuPl2lANCyuStDIFlzURKA3RVIz7Ax6gRGnH/M+CVBfa5EyYQSAlI1fDvqiVYgzNFJuLuCatKfRgKz3YVDEGdZMXXkTIyQfZ0xfiapERqTB5PJ35VX2KLojldRToYOeSaZcOSXVQ2oNR9lABeSaevyBREyBrOHg2azBiU0opBhmUgFPNqM/535y0RbAaO0NSWl052af57Pd/awp29LZSFsE/ucXhCXy5uZt2yER67KG9Mul6wfH2IN9rNDh+jXar5hZx7+1ejsBOOq13sfh3gQnxv/UZ7WUHlD9GWdjFefV5n5HcFZ86Ocn8DQbB6dT4FhVeEFlLba8K7gGNNAkqMegvBK+IGmRY5WM5KRnkDuSyxcWYbRr04Q+Sleob/sjc+2T6d/7Cqx7zgGvG73S0rlWotJNZmgc9+dOdAaHQCXqnm9zvDbiOxmAF/Z8d9+UiukX3K9PqLd9Sg13g/GlOn6oGjHyKzqHOgsuvZ/g3lLp1DaBfUP3QQzgFDLDOYmsdXGROUna2zfwJNGJKf24sIDm1iGEEAg1vHtg85ROjotfCCesSuePxBjhfD6wGsLs1oPqXzHwqcHgCU6FNgHGPg8IZuVAa9YSPKARQ/pYCTIftUqSPTx9U8xdzbhWAAA=) center/cover;
+ position:absolute;left:var(--campus-x);top:var(--campus-y);
+ width:calc(75 * var(--unit));height:auto;max-width:none;
+ aspect-ratio:2250/1512;transform:translate(-57.64%,-61.6%);
+ background:url(data:image/webp;base64,UklGRqoCAABXRUJQVlA4IJ4CAACQEACdASpwAEsAPwl4sVOrpy8oKFjsAeAhCUAZIRqa5UKHMHCnvCbTHz0HfwdmhFfrkuwoAQeGXhAdGHxgnMztYj98gRWl6Ibm1wzBDos0A15NDETjNPg+OipiNg845L/oZaYXM8xzkHEQSSKyjbrSpseMb+22y1ENtSMOdP9f/I0fT4TCouA8p9JN6IAA/tOduBJSfXrYvTtS+7O/W34CBIAxY8bAsGQRRi3BG3dHZPpd+94iAZSL13JZ2orkW8bE3KQH5FP7e9RxJ3vkJs09kqQ4zr/sZsvdAvHBJZ9dr1Q7w5Tg6D75XwP8VvZUJTg5XkpMaQBHLKVNkkYvaBHCwWYIbSCF110i4DDYnmjk3w4K5eZEEXI8UZnvLutCipSkyWM4uGufM+XudafPuhgAoT6A+bsxxnCGeqYpiU4W6Hbm5srbe2OxKa9f1X1QOR77cjgU9tgQz5lRF5YU0nv9mn1i2XGR/FjkI8mtnVud1AMFh0splGeIxjYNrLTyeEgEgpsYCxQH8FKZwaRz473tc2wfQzsoT0ChFgZ4lDQa92XrN471C1jJxumVlzIHEtcj31QgFYE5RbU0z7WDufyaAdb4gT/Z0YszIvS/X6+0wyNmlgGAyF4IHBStKVzCpxNoDq65LBbRUVOSByy9N1qwMOOBMcPiymlRI8Il09xx5cleRoEiiSrrM2NjQgiCPPqyvvvts8IS1bBNNyZmT+uTp4WpSAFJdDLR46NBiI3Htzspk9hJIaEcTV4GFKHxCqdXpTJJ3MCLKgGnE6J/L8FzZh6qZ3oJu60wR0H+ZeW76aRiNwV8rou/1kFCX+CM1gy5J1h6me32Ske0PVVaAT6WOP2FJ4vv4sKJTY7B6wgvN1n3onNlSE4z7ytueRoA) center/cover;
 }
-@media(max-width:759px){
- .campusStill img{left:50%;top:66.5%;aspect-ratio:704/1088;transform:translate(-50%,-66.5%);
-  width:min(calc(100cqw * 44 / 31),calc(100cqh * 44 / 49));background-image:url(data:image/webp;base64,UklGRnwFAABXRUJQVlA4IHAFAAAwHwCdASpwAK0APwl8tFMrp6UsKZvJoYAhCUAaLxytMdrhU1PovJ+IGmqnke/9+7//UnQlFd6dSRB4cMSscHTmf2oN/h8E4ySahpzQAjskk2M01XDo4mbRMB6CHNg68EbJ+1HErqub1Bkl/Xz2EQKyD9bH4i54L2TxWLJYxkJ35RE+tnvIJL50u9gImkdamp4lzya7oVNEMbvJbBbzhp9TMfV5nH+jXf4QpdDZ0TYFZKw4v92QtZ2b93D6d6NklMJLbCB/Ofb23ICTpwBFRbZWsU0K1DfMUiH9ZPuRVu+rhsDEfs8z83VJaZ/sc0hdUIHRWX8Y5tLfQVRzrIGHK4YlyAAA/u69n+vW7Netb8jp+0xngk0A2ioAC/gNpkRsIIAAcPELgAAAADf5AyAsqFjwAwd2pjjNNER3DNzATRiNYwZkrI4EAqiXFjTtIapkV5XGrYmI1OE5zhyKj2vxGnF9ieHopBiHsdWp5ba65U4J2KBfiHd0DkcEnbE/3crDWLbFxVJaFnCVUYHNIoZu15F9vJm0X2lLBbK5F7K07yXs5P2L7BMIMSDmIOzx1CnfM6wmrda/ek+6UXssxtey4P4/qvCUbdY1Ull1b71FLvm24sE2IrDlVkW1zQY95pLedOYiVF/jCfe7AfpFPV77M+nzXVszDuGZJqO16GZXNxOaa/Eef2AcJJJfljXV8EPzBqunudxdImQtDDyK4AmF4sbdnia+5FlVZFWqiqnSs6y7z0AKhbV+kKfTio8G1zDj9U9t320QaBeSUZcPpDw1mzGoDKZ+iFg27rmRm83bTbktp/Nhvc6Tv1NHdTUuHjnNZAoj3InDn9vmliA7jyMP5iHTVE9cD9VsRgh/O7XvIArWKabSQh1eeR91EOaJ0JAK2qYRmoFmnw4Qrm2w5CCesd9jbcTVE8DlWGdq/fqJ2VarGTBzL8DHbk4h6BffHux1Q8qk/q1OJKyNjcWjDpb2QR+jSOfH2Gjp5LplM/zRmD7meKWdijtSHmFRytXNFzQdR4KXRDAF7pZ/piFwrJNo+TWccr6qs97nMj2rBKl+Dnotzdknt1FXerfj7KEp/7mb1MvNb1953agUO4cBNgI3wkHy4xEvQmllCVc5q9x01thBMz2i5WtB9sUcZDvNXOpR4GbRtCkNb0y2Ebyk9KZTE/Wwkgcg0j5JsowJnah/HdnEg/dMXlNu+S//GE8PMPfMBwkZCOpNHwPqu6P56xX1GeerQgdzDOwzOPrTz/H3G7Kqm8tzqdsefApqlWc/GwYIXPYO8S+ydC4s7Qbessb+X8lw2RpdftMjWii++xX52bhn5eoSHd+V3Cqn8VX2CjJg9KItozs107DbX+QnO9DL+UhKgxI/xBZ8uu4o6iUibnigQTibbzSRG8jXhEf7rw+mOs3eEhawvGO82d/JA4FjSnmO8LRxnq3UZJcc1LYIvhL9bO5Ii1vwG3WyzTUHsaM65HetUZOpiPwNFnAQMYNVdJ4Cy1lLL9w6x+76HPqWWfqJy41oCYkdY1C0/ajAfhsE9wplT+qe7EaKEWSMcJmtNXGvIvE4B++lmDwlhdRh3JHV3DQbxi9Y86M53bwqC3vQIjEJONDxiyltVOZm4UdswBugXVxrr2CuyQH+ZJOteMyCf8zxlXNcR3S5212QcUqZvc0que9zvo5YP5vJUBNUgCz0xkj7u6T05st7rdBzYwIFyztZRiPQXVped17QtvmpfSjGbpgI69kmXMoIF5xS2Njf2CSaJMHeClED6yTm9OVJG1RJ/kpFhZ++6B9ZR2ipMRsgKc5oqcFklBkhA+GqUX+YAXPBW+MKyOc570y9QN5tQgPSQBClrv7G1gE6A5P/AAA=)}
+@media(max-width:519px),(max-width:759px) and (min-height:600px){
+ .city{--campus-x:50%;--campus-y:66.5%;--unit:min(calc(100cqw / 31),calc(100cqh / 49))}
+ .pin{top:calc(var(--campus-y) + var(--phone-y) * var(--unit))}
+ .campusStill img{aspect-ratio:704/1088;transform:translate(-50%,-66.5%);
+  width:calc(44 * var(--unit));background-image:url(data:image/webp;base64,UklGRnwFAABXRUJQVlA4IHAFAAAwHwCdASpwAK0APwl8tFMrp6UsKZvJoYAhCUAaLxytMdrhU1PovJ+IGmqnke/9+7//UnQlFd6dSRB4cMSscHTmf2oN/h8E4ySahpzQAjskk2M01XDo4mbRMB6CHNg68EbJ+1HErqub1Bkl/Xz2EQKyD9bH4i54L2TxWLJYxkJ35RE+tnvIJL50u9gImkdamp4lzya7oVNEMbvJbBbzhp9TMfV5nH+jXf4QpdDZ0TYFZKw4v92QtZ2b93D6d6NklMJLbCB/Ofb23ICTpwBFRbZWsU0K1DfMUiH9ZPuRVu+rhsDEfs8z83VJaZ/sc0hdUIHRWX8Y5tLfQVRzrIGHK4YlyAAA/u69n+vW7Netb8jp+0xngk0A2ioAC/gNpkRsIIAAcPELgAAAADf5AyAsqFjwAwd2pjjNNER3DNzATRiNYwZkrI4EAqiXFjTtIapkV5XGrYmI1OE5zhyKj2vxGnF9ieHopBiHsdWp5ba65U4J2KBfiHd0DkcEnbE/3crDWLbFxVJaFnCVUYHNIoZu15F9vJm0X2lLBbK5F7K07yXs5P2L7BMIMSDmIOzx1CnfM6wmrda/ek+6UXssxtey4P4/qvCUbdY1Ull1b71FLvm24sE2IrDlVkW1zQY95pLedOYiVF/jCfe7AfpFPV77M+nzXVszDuGZJqO16GZXNxOaa/Eef2AcJJJfljXV8EPzBqunudxdImQtDDyK4AmF4sbdnia+5FlVZFWqiqnSs6y7z0AKhbV+kKfTio8G1zDj9U9t320QaBeSUZcPpDw1mzGoDKZ+iFg27rmRm83bTbktp/Nhvc6Tv1NHdTUuHjnNZAoj3InDn9vmliA7jyMP5iHTVE9cD9VsRgh/O7XvIArWKabSQh1eeR91EOaJ0JAK2qYRmoFmnw4Qrm2w5CCesd9jbcTVE8DlWGdq/fqJ2VarGTBzL8DHbk4h6BffHux1Q8qk/q1OJKyNjcWjDpb2QR+jSOfH2Gjp5LplM/zRmD7meKWdijtSHmFRytXNFzQdR4KXRDAF7pZ/piFwrJNo+TWccr6qs97nMj2rBKl+Dnotzdknt1FXerfj7KEp/7mb1MvNb1953agUO4cBNgI3wkHy4xEvQmllCVc5q9x01thBMz2i5WtB9sUcZDvNXOpR4GbRtCkNb0y2Ebyk9KZTE/Wwkgcg0j5JsowJnah/HdnEg/dMXlNu+S//GE8PMPfMBwkZCOpNHwPqu6P56xX1GeerQgdzDOwzOPrTz/H3G7Kqm8tzqdsefApqlWc/GwYIXPYO8S+ydC4s7Qbessb+X8lw2RpdftMjWii++xX52bhn5eoSHd+V3Cqn8VX2CjJg9KItozs107DbX+QnO9DL+UhKgxI/xBZ8uu4o6iUibnigQTibbzSRG8jXhEf7rw+mOs3eEhawvGO82d/JA4FjSnmO8LRxnq3UZJcc1LYIvhL9bO5Ii1vwG3WyzTUHsaM65HetUZOpiPwNFnAQMYNVdJ4Cy1lLL9w6x+76HPqWWfqJy41oCYkdY1C0/ajAfhsE9wplT+qe7EaKEWSMcJmtNXGvIvE4B++lmDwlhdRh3JHV3DQbxi9Y86M53bwqC3vQIjEJONDxiyltVOZm4UdswBugXVxrr2CuyQH+ZJOteMyCf8zxlXNcR3S5212QcUqZvc0que9zvo5YP5vJUBNUgCz0xkj7u6T05st7rdBzYwIFyztZRiPQXVped17QtvmpfSjGbpgI69kmXMoIF5xS2Njf2CSaJMHeClED6yTm9OVJG1RJ/kpFhZ++6B9ZR2ipMRsgKc5oqcFklBkhA+GqUX+YAXPBW+MKyOc570y9QN5tQgPSQBClrv7G1gE6A5P/AAA=)}
 }
+/* Short landscape screens need room for the labels on both sides of the tower. */
+@media(min-width:520px) and (max-height:599px){
+ .city .intro{top:8%;left:3%;width:36%;text-align:left;transform:none}
+ .city .intro small,.city .intro .links,.city .intro p,.city .hint{display:none}
+ .city .intro h1{font-size:clamp(22px,4.2vw,38px);margin:0 0 12px}
+ .city .intro .actions{margin:0}
+ .city .mist{background:linear-gradient(90deg,#141210 5%,#181512f5 28%,transparent 51%)}
+ .city .tools{left:3%;bottom:6%;right:auto;transform:none}
+ .city .pin{font-size:10.5px;padding:0 5px;transform:translate(-50%,calc(-100% - 5px))}
+ .city .pin svg{display:none}
+ .city .pin:after{height:14px;top:calc(100% - 8px)}
+ .city .pin span:after{top:calc(100% + 2px)}
+ .pins{--gap:clamp(85px,calc(7 * var(--unit)),15cqw)}
+ #pin-4,#pin-1{top:max(52px,23%);left:calc(var(--campus-x) - var(--gap) * .46)}
+ #pin-1{left:calc(var(--campus-x) + var(--gap) * .54)}
+ #pin-2,#pin-0,#pin-5{top:48%;left:var(--campus-x)}
+ #pin-2{left:calc(var(--campus-x) - var(--gap))}
+ #pin-5{left:calc(var(--campus-x) + var(--gap))}
+ #pin-6,#pin-7,#pin-3{top:72%;left:calc(var(--campus-x) - var(--gap) * .18)}
+ #pin-6{left:calc(var(--campus-x) - var(--gap) * 1.18)}
+ #pin-3{left:calc(var(--campus-x) + var(--gap) * .82)}
+}
+@media(prefers-reduced-motion:reduce){.tools .motionToggle{display:none}}
 .city.live .campusStill{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
  .city.live:not(.inside) .campusStill{transition:visibility 0s .24s}

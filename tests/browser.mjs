@@ -43,7 +43,7 @@ try {
   }
   const title=page.locator(".caption h1")
   const waitTitle=async name=>page.waitForFunction(s=>document.querySelector(".caption h1")?.textContent===s,name)
-  // Hold JavaScript to verify the exported page itself shows the campus and name.
+  // Hold all scripts until the city, its links and the heading have painted.
   let release
   const gate=new Promise(resolve=>{release=resolve})
   await page.route("**/*.js",async r=>{await gate;await r.fallback()})
@@ -52,6 +52,16 @@ try {
   await poster.waitFor()
   await poster.evaluate(img=>img.decode())
   assert.ok((await poster.evaluate(img=>img.currentSrc)).endsWith(width<760?"campus-phone.webp":"campus-wide.webp"))
+  const pins=page.locator(".pin:visible")
+  const readPins=()=>pins.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+  const firstLabels=await readPins()
+  assert.equal(firstLabels.length,8,"All eight labels appear before JavaScript at "+width)
+  assert.deepEqual(await pins.evaluateAll(els=>els.map(el=>el.hash)),
+    ["#about","#projects","#skills","#hackathons","#education","#experience","#certifications","#contact"])
+  assert.ok(await pins.evaluateAll(els=>els.every(el=>{
+    const b=el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+  })),"All links are clickable before hydration")
   const name=process.env.NEXT_PUBLIC_DISPLAY_NAME?.trim()
   if(name){
    assert.equal(await page.locator(".intro h1").textContent(),name+".")
@@ -65,9 +75,11 @@ try {
   console.log("FCP",width,await page.evaluate(()=>performance.getEntriesByName("first-contentful-paint")[0]?.startTime))
   await widthCheck()
   await page.locator(".pin:visible").first().waitFor()
-  const labels=await page.locator(".pin:visible").evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+  const labels=await readPins()
   assert.equal(labels.length,8,"Every building is labeled at "+width)
   labels.forEach((box,i)=>{
+    const shift=Math.hypot(box.x-firstLabels[i].x,box.y-firstLabels[i].y)
+    assert.ok(shift<1,`Label ${i} moved ${shift}px during startup at ${width}px`)
     assert.ok(box.width>=44&&box.height>=44&&box.left>=0&&box.right<=width)
     for(const other of labels.slice(i+1))assert.ok(box.right<=other.left||other.right<=box.left||box.top>=other.bottom||other.top>=box.bottom,"Overlapping labels at "+width)
   })

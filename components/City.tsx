@@ -1,7 +1,7 @@
 "use client"
-import {Component,lazy,Suspense,useCallback,useEffect,useState,type ReactNode} from "react"
+import {Component,lazy,Suspense,useCallback,useEffect,useState,type CSSProperties,type ReactNode} from "react"
 import {DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send,Plus,Minus,RotateCcw,RotateCw,Scan,Pause,Play,Mouse,Check,Compass} from "lucide-react"
-import {districts,startView,clampZoom,type CameraView} from "../lib/districts"
+import {chapters,chapterFor,districts,roofOffsets,startView,clampZoom,type CameraView} from "../lib/districts"
 const loadScene=()=>import("./Scene")
 const Scene=lazy(loadScene)
 export const icons=[DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send]
@@ -66,7 +66,7 @@ export function City({view,change,visit,children,mounted,seen,atDoor,onPrepared}
  const zoom=(factor:number)=>change({...view,zoom:clampZoom(view.zoom*factor)})
  return <div className={"city "+(active>=0?"inside ":"")+(mode==="map"?"flat":live?"live":"loading")}>
   {mode!=="map"&&<picture className="campusStill">
-   <source media="(max-width: 759px)" srcSet="/campus-phone.webp"/>
+   <source media="(max-width:519px), (max-width:759px) and (min-height:600px)" srcSet="/campus-phone.webp"/>
    <img src="/campus-wide.webp" alt="" fetchPriority="high" decoding="async"/>
   </picture>}
   <div className="viewport" aria-hidden="true">
@@ -75,13 +75,17 @@ export function City({view,change,visit,children,mounted,seen,atDoor,onPrepared}
   <div className="mist"/>
   {mode==="map"&&<MapPlan active={active} visit={visit} seen={seen} large/>}
   {active<0&&children}
-  <div className="pins" hidden={!live||active>=0}>{districts.map((d,i)=>{
+  <div className="pins" hidden={mode==="map"||active>=0}>{districts.map((d,i)=>{
    const Icon=icons[i]
-   return <button id={"pin-"+i} className={"pin"+(hover===i?" lit":"")} key={i} aria-label={d.label+" · "+d.title} title={d.title}
+   return <a id={"pin-"+i} href={"#"+chapters[chapterFor(i)].slug} style={roofOffsets[i] as CSSProperties}
+     className={"pin"+(hover===i?" lit":"")} key={i} aria-label={d.label+" · "+d.title} title={d.title}
      onFocus={()=>highlight(i)} onBlur={()=>highlight(-1)} onPointerEnter={()=>highlight(i)} onPointerLeave={()=>highlight(-1)}
-     onClick={()=>{highlight(-1);visit(i)}}><Icon size={16}/><span>{d.label}</span></button>
+     onClick={e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+      e.preventDefault();highlight(-1);visit(i)
+     }}><Icon size={16}/><span>{d.label}</span></a>
   })}</div>
-  {live&&active<0&&<><div className="tools" role="group" aria-label="Campus controls" onKeyDown={e=>{if(e.key==="Escape"&&tools){e.stopPropagation();toggleTools(false);e.currentTarget.querySelector("button")?.focus()}}}>
+  {mode!=="map"&&active<0&&<><div className="tools" role="group" aria-label="Campus controls" onKeyDown={e=>{if(e.key==="Escape"&&tools){e.stopPropagation();toggleTools(false);e.currentTarget.querySelector("button")?.focus()}}}>
    <button className="orbit" aria-expanded={tools} aria-label="Camera controls" onClick={()=>toggleTools(!tools)}><Compass/>{tools?"Close":"View"}</button>
    {tools&&<>
    <button title="Rotate left" aria-label="Rotate left" onClick={()=>rotate(-1)}><RotateCcw/></button>
@@ -89,7 +93,7 @@ export function City({view,change,visit,children,mounted,seen,atDoor,onPrepared}
    <button title="Zoom in" aria-label="Zoom in" disabled={view.zoom>=2.25} onClick={()=>zoom(1.19)}><Plus/></button>
    <button title="Zoom out" aria-label="Zoom out" disabled={view.zoom<=.78} onClick={()=>zoom(1/1.19)}><Minus/></button>
    <button title="Reset campus view" aria-label="Reset campus view" onClick={()=>change(startView)}><Scan/></button></>}
-   {!reduced&&<button aria-label={running?"Pause motion":"Play motion"} title={running?"Pause motion":"Play motion"} onClick={()=>run(!running)}>{running?<Pause/>:<Play/>}</button>}
+   {!reduced&&<button className="motionToggle" aria-label={running?"Pause motion":"Play motion"} title={running?"Pause motion":"Play motion"} onClick={()=>run(!running)}>{running?<Pause/>:<Play/>}</button>}
   </div>
   {active<0&&<div className="hint"><Mouse size={15}/>Select a building <i/> Drag to rotate <i/> Scroll to zoom</div>}
   </>}

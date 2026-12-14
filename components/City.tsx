@@ -2,7 +2,8 @@
 import {Component,lazy,Suspense,useCallback,useEffect,useState,type ReactNode} from "react"
 import {DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send,Plus,Minus,RotateCcw,RotateCw,Scan,Pause,Play,Mouse,Check,Compass} from "lucide-react"
 import {districts,startView,clampZoom,type CameraView} from "../lib/districts"
-const Scene=lazy(()=>import("./Scene"))
+const loadScene=()=>import("./Scene")
+const Scene=lazy(loadScene)
 export const icons=[DoorOpen,Building2,Blocks,Flag,GraduationCap,BriefcaseBusiness,Trophy,Send]
 let supported:boolean|undefined
 export function supportsWebGL(){
@@ -55,12 +56,19 @@ export function City({view,change,visit,children,mounted,seen,atDoor,onPrepared}
   const mq=matchMedia("(prefers-reduced-motion: reduce)")
   const motion=()=>reduce(mq.matches)
   motion();mq.addEventListener("change",motion)
-  const frame=requestAnimationFrame(()=>set(supportsWebGL()?"3d":"map"))
+  // Start the WebGL chunk before React mounts the canvas.
+  const supported=supportsWebGL()
+  if(supported)void loadScene().catch(fallback)
+  const frame=requestAnimationFrame(()=>set(supported?"3d":"map"))
   return ()=>{cancelAnimationFrame(frame);mq.removeEventListener("change",motion)}
- },[mounted])
+ },[mounted,fallback])
  const rotate=(direction:number)=>change({...view,angle:view.angle+direction*Math.PI/6})
  const zoom=(factor:number)=>change({...view,zoom:clampZoom(view.zoom*factor)})
  return <div className={"city "+(active>=0?"inside ":"")+(mode==="map"?"flat":live?"live":"loading")}>
+  {mode!=="map"&&<picture className="campusStill">
+   <source media="(max-width: 759px)" srcSet="/campus-phone.webp"/>
+   <img src="/campus-wide.webp" alt="" fetchPriority="high" decoding="async"/>
+  </picture>}
   <div className="viewport" aria-hidden="true">
    {mode==="3d"&&<Guard fail={fallback}><Suspense fallback={null}><Scene {...{view,change,visit,hover,highlight,atDoor,ready,running,reduced,fallback}}/></Suspense></Guard>}
   </div>

@@ -179,7 +179,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
 }
 export default function Home(){
  const [ch,chapter]=useState(0),[menu,expand]=useState(false),[mounted,mount]=useState(false)
- const [view,change]=useState(startView),[info,personalize]=useState<Personal>({})
+ const [view,change]=useState(startView),[info,personalize]=useState<Personal>({name:person.name})
  const [flight,fly]=useState(-1),[reduced,reduce]=useState(true),[skip,cut]=useState(true)
  const timer=useRef<number>(0),after=useRef<number>(0),trigger=useRef<HTMLButtonElement>(null)
  const [crossing,cross]=useState(false)
@@ -236,7 +236,7 @@ export default function Home(){
     }
    }catch{/* Storage is optional */}
    const data=privateReview()
-   personalize(data);if(data.name)document.title=data.name+" · "+person.role
+   personalize({name:person.name,...data});if(data.name)document.title=data.name+" · "+person.role
    motion();route();mount(true)
   })
   window.addEventListener("hashchange",route);mq.addEventListener("change",motion)

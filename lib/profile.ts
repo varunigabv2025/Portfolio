@@ -1,5 +1,6 @@
 const projectRoot = "https://github.com/varunigabv2025/"
 export const person = {
+  name: process.env.NEXT_PUBLIC_DISPLAY_NAME?.trim(),
   role: "AI/ML & Software Developer",
   intro: "I build search tools, machine learning pipelines and backend systems. Explore the code, the experiments and the trade-offs.",
   skills: ["Python", "Java", "C", "C++", "Go", "JavaScript", "TypeScript", "SQL", "NumPy", "Pandas", "Git", "GitHub Actions"]

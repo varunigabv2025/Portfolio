@@ -43,8 +43,25 @@ try {
   }
   const title=page.locator(".caption h1")
   const waitTitle=async name=>page.waitForFunction(s=>document.querySelector(".caption h1")?.textContent===s,name)
-  await page.goto(url)
+  // Hold JavaScript to verify the exported page itself shows the campus and name.
+  let release
+  const gate=new Promise(resolve=>{release=resolve})
+  await page.route("**/*.js",async r=>{await gate;await r.fallback()})
+  await page.goto(url,{waitUntil:"commit"})
+  const poster=page.locator(".city.loading .campusStill img")
+  await poster.waitFor()
+  await poster.evaluate(img=>img.decode())
+  assert.ok((await poster.evaluate(img=>img.currentSrc)).endsWith(width<760?"campus-phone.webp":"campus-wide.webp"))
+  const name=process.env.NEXT_PUBLIC_DISPLAY_NAME?.trim()
+  if(name){
+   assert.equal(await page.locator(".intro h1").textContent(),name+".")
+   assert.equal(await page.locator(".wordmark").textContent(),"VB"+name)
+  }
+  if(width===1440||width===390)await page.screenshot({path:"test-results/first-"+width+".png"})
+  release()
   await page.locator(".live canvas").waitFor()
+  await page.locator(".campusStill").waitFor({state:"hidden"})
+  if(name)assert.equal(await page.locator(".intro h1").textContent(),name+".")
   console.log("FCP",width,await page.evaluate(()=>performance.getEntriesByName("first-contentful-paint")[0]?.startTime))
   await widthCheck()
   await page.locator(".pin:visible").first().waitFor()

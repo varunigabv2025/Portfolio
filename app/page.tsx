@@ -105,7 +105,7 @@ function Overview({info,entry,highlight}:{info:Personal;entry:number;highlight:(
   return ()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule)}
  },[entry,highlight])
  return <main className="overview" aria-label="Quick Overview">
- <div id="summary-home" className="summary" tabIndex={-1}><small>{person.role}</small><h1 tabIndex={-1}>{info.name||"Engineering portfolio"}</h1><p>{person.intro}</p><Contact info={info}/></div>
+ <div id="summary-home" className="summary" tabIndex={-1}><small>{person.role}</small><h1 tabIndex={-1}>{info.name||"Portfolio"}</h1><p>{person.intro}</p><Contact info={info}/></div>
  {chapters.slice(1).map((c,i)=><section id={"summary-"+c.slug} key={c.slug} tabIndex={-1}>
  <OverviewSection ch={i+1} info={info} open={open}/>
  </section>)}
@@ -283,7 +283,7 @@ export default function Home(){
  <City onPrepared={preparing?()=>go(0):undefined} atDoor={()=>{if(flight>=0)show(flight,true)}} seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
   <section className="intro">
    <small><i/>{person.role}</small>
-   <h1 tabIndex={-1}>{info.name||"Engineering portfolio"}<em>.</em></h1>
+   <h1 tabIndex={-1}>{info.name||"Portfolio"}<em>.</em></h1>
    <p>I build AI tools and backend systems, from paper retrieval to concurrent job processing.</p>
    <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore My World <ArrowRight size={18}/></button></div>
    <Contact info={info}/>

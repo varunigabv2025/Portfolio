@@ -1,9 +1,8 @@
 import type {Metadata} from "next"
-import {person} from "../lib/profile"
 import {origin} from "../lib/origin"
 import "./globals.css"
 
-const title="Engineering portfolio | "+person.role
+const title="Portfolio"
 const description="Explore the engineering campus, projects, skills, experience and credentials, or open the quick overview."
 export const metadata:Metadata={
  metadataBase:new URL(origin),title,description,

@@ -30,7 +30,7 @@ export function events(info:Personal){return (info.awards||achievements).filter(
 export function exhibits(ch:number,info:Personal):Exhibit[]{
  switch(ch){
  case 1:return [
-  {title:info.name||"Engineering portfolio",caption:person.role,detail:"I build AI tools and backend systems. I’m especially interested in what happens when search results miss the answer or a job queue fills up."},
+  {title:info.name||"Portfolio",caption:person.role,detail:"I build AI tools and backend systems. I’m especially interested in what happens when search results miss the answer or a job queue fills up."},
   {title:"Applied AI",caption:"ResearchMate AI · SkillGap",detail:"I test what a model improves and what it costs. Reranking found more relevant passages in the top five, but made responses slower."},
   {title:"Software systems",caption:"GoTask · Feedants",detail:"I use worker pools and database transactions to handle competing requests, from processing jobs to reserving the last place in a competition."}]
  case 2:return all.map(p=>({title:p.name,caption:p.status,detail:p.summary}))

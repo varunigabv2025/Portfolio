@@ -1,6 +1,6 @@
-# Interactive engineering portfolio
+# Portfolio
 
-Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The review branch contains project evidence and omits personal documents, contact details and academic records.
+Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The public site contains project evidence and omits personal documents, contact details and academic records.
 
 In Quick Overview, header links jump between sections of the same page. Search and filter the single list of ten projects here. Select a title for a focused view, then use **Back to overview** or Escape to return to the same list and filters. Every project links to GitHub. GoTask and MiniLedger also include hosted demos. Choose **Campus** to return to the 3D map.
 
@@ -62,4 +62,4 @@ Playwright serves the export through browser request interception. It checks vie
 
 ## Deployment
 
-No deployment is part of this review. After approval, configure the canonical HTTPS origin through SITE_URL before building. VERCEL_PROJECT_PRODUCTION_URL provides the default on Vercel. Local development falls back to localhost. Review the social image, sitemap and robots file before release.
+To override the default, configure the canonical HTTPS origin through SITE_URL before building. VERCEL_PROJECT_PRODUCTION_URL provides the default on Vercel. Local development falls back to localhost. Review the social image, sitemap and robots file before release.

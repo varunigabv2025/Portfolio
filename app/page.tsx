@@ -9,7 +9,7 @@ import {useMuseumWalk} from "../components/ExhibitNavigation"
 import Skills,{SkillList} from "../components/Skills"
 import {chapters,chapterFor,startView,privateReview,type Personal} from "../lib/districts"
 import {exhibits,subjects,events} from "../lib/exhibits"
-import {experience,credentials,projects,source,person} from "../lib/profile"
+import {experience,credentials,projects,source,person,publicProfile} from "../lib/profile"
 
 const Interior=lazy(()=>import("../components/Interior"))
 const two=(i:number)=>String(i+1).padStart(2,"0")
@@ -179,7 +179,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
 }
 export default function Home(){
  const [ch,chapter]=useState(0),[menu,expand]=useState(false),[mounted,mount]=useState(false)
- const [view,change]=useState(startView),[info,personalize]=useState<Personal>({name:person.name})
+ const [view,change]=useState(startView),[info,personalize]=useState<Personal>(publicProfile)
  const [flight,fly]=useState(-1),[reduced,reduce]=useState(true),[skip,cut]=useState(true)
  const timer=useRef<number>(0),after=useRef<number>(0),trigger=useRef<HTMLButtonElement>(null)
  const [crossing,cross]=useState(false)
@@ -236,7 +236,7 @@ export default function Home(){
     }
    }catch{/* Storage is optional */}
    const data=privateReview()
-   personalize({name:person.name,...data});if(data.name)document.title=data.name+" · "+person.role
+   personalize({...publicProfile,...data});if(data.name)document.title=data.name+" · "+person.role
    motion();route();mount(true)
   })
   window.addEventListener("hashchange",route);mq.addEventListener("change",motion)

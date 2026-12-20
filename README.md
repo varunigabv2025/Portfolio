@@ -1,6 +1,6 @@
 # Portfolio
 
-Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The public site contains project evidence and omits personal documents, contact details and academic records.
+Explore an engineering campus with eight destinations, or open `/#overview` for a single page with the same technical records. Both paths work with a keyboard. The public site contains project evidence and configured contact links. Personal documents and academic records stay private.
 
 In Quick Overview, header links jump between sections of the same page. Search and filter the single list of ten projects here. Select a title for a focused view, then use **Back to overview** or Escape to return to the same list and filters. Every project links to GitHub. GoTask and MiniLedger also include hosted demos. Choose **Campus** to return to the 3D map.
 
@@ -61,5 +61,7 @@ npm run format
 Playwright serves the export through browser request interception. It checks viewport widths of 360, 390, 768, 1024 and 1440 pixels, interactions, quick access, fallback navigation and local destinations. It records first contentful paint in this test environment and runs axe-core on desktop and mobile. PNG captures go to test-results. External URLs are checked for syntax only.
 
 ## Deployment
+
+Set `NEXT_PUBLIC_DISPLAY_NAME`, `NEXT_PUBLIC_CONTACT_GITHUB`, `NEXT_PUBLIC_CONTACT_LINKEDIN`, `NEXT_PUBLIC_CONTACT_EMAIL` and `NEXT_PUBLIC_CONTACT_PHONE` in the production environment before building. These values appear in the public export. Use HTTPS profile URLs and an international phone number. Omitted fields stay hidden. Keep actual values out of version control.
 
 To override the default, configure the canonical HTTPS origin through SITE_URL before building. VERCEL_PROJECT_PRODUCTION_URL provides the default on Vercel. Local development falls back to localhost. Review the social image, sitemap and robots file before release.

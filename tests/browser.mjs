@@ -5,6 +5,15 @@ import assert from "node:assert/strict"
 const require=createRequire(import.meta.url)
 const {chromium}=require("playwright")
 const root=resolve(process.argv[2]||"out")
+const email=process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()
+const phone=process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim()
+const direct=[email&&"mailto:"+email,phone&&"tel:"+phone.replace(/[^+0-9]/g,"")].filter(Boolean)
+const profiles=[process.env.NEXT_PUBLIC_CONTACT_GITHUB?.trim(),process.env.NEXT_PUBLIC_CONTACT_LINKEDIN?.trim()].filter(Boolean)
+async function verifyContact(section){
+ const hrefs=await section.locator("a").evaluateAll(links=>links.map(link=>link.getAttribute("href")))
+ assert.deepEqual(hrefs.filter(h=>/^(tel|mailto):/.test(h)),direct)
+ for(const href of profiles)assert.ok(hrefs.includes(href),"Missing profile link")
+}
 const errors=[]
 const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]})
 await mkdir("test-results",{recursive:true})
@@ -155,7 +164,8 @@ try {
   await waitTitle(current)
   await page.locator(".mode").click()
   await page.locator(".overview").waitFor()
-  assert.equal(await page.locator("canvas,.overview details,.overview select,.directContact").count(),0)
+  assert.equal(await page.locator("canvas,.overview details,.overview select").count(),0)
+  await verifyContact(page.locator("#summary-contact"))
   await widthCheck()
   await audit()
   const names=await page.locator(".projectRow h3 button").allTextContents()
@@ -213,7 +223,7 @@ try {
   console.log("Focused details, links, filtering and demos passed",width)
   for(const href of await page.locator("a").evaluateAll(links=>links.map(l=>l.getAttribute("href")))){
    if(href.startsWith("#overview/"))assert.equal(await page.locator("#summary-"+href.split("/")[1]).count(),1)
-   else if(!href.startsWith("#"))assert.equal(new URL(href).protocol,"https:")
+   else if(!href.startsWith("#")&&!direct.includes(href))assert.equal(new URL(href).protocol,"https:")
   }
   const overviewLink=async slug=>{
    if(await button("Navigation").isVisible())await button("Navigation").click()
@@ -325,6 +335,11 @@ try {
    await page.locator(".city").waitFor()
    console.log("Overview, direct links, credential and map passed")
   }
+  await page.goto(url+"#contact")
+  const contact=page.locator(".room8 .caption")
+  await contact.waitFor()
+  await verifyContact(contact)
+  await widthCheck()
   await page.close()
  }
  assert.deepEqual(errors,[])

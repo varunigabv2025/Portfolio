@@ -5,6 +5,14 @@ export const person = {
   intro: "I build search tools, machine learning pipelines and backend systems. Explore the code, the experiments and the trade-offs.",
   skills: ["Python", "Java", "C", "C++", "Go", "JavaScript", "TypeScript", "SQL", "NumPy", "Pandas", "Git", "GitHub Actions"]
 }
+// Only fields explicitly intended for the public export belong here.
+export const publicProfile = {
+  name: person.name,
+  github: process.env.NEXT_PUBLIC_CONTACT_GITHUB?.trim(),
+  linkedin: process.env.NEXT_PUBLIC_CONTACT_LINKEDIN?.trim(),
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim(),
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim()
+}
 export type Project = {
   id:string; name:string; repo:string; domain:string; status:string; stack:string[]
   concepts:string[]; summary:string; challenge:string; focus:string; work:string; design:string

@@ -3,6 +3,7 @@ import {origin} from "../lib/origin"
 import {person} from "../lib/profile"
 import "./globals.css"
 import "./museum.css"
+import "./nova-frame.css"
 
 const title=person.name ? person.name+" · "+person.role : "Portfolio"
 const description="Tour the engineering museum with NOVA, projects, skills, experience and credentials, or open the quick overview."

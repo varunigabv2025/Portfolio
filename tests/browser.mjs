@@ -72,6 +72,18 @@ try {
   await poster.waitFor()
   await poster.evaluate(img=>img.decode())
   assert.ok((await poster.evaluate(img=>img.currentSrc)).endsWith(width<760?"campus-phone.webp":"campus-wide.webp"))
+  const bot=page.locator(".welcome .host")
+  const frame=bot.locator("span")
+  await bot.waitFor()
+  const bounds=await bot.boundingBox()
+  assert.ok(await frame.evaluate(async el=>{
+   const style=getComputedStyle(el,"::before")
+   if(style.content==="none"||!style.backgroundImage.startsWith('url("data:image/webp;base64,'))return false
+   const image=new Image()
+   image.src=style.backgroundImage.slice(5,-2)
+   await image.decode()
+   return image.naturalWidth>0&&image.naturalHeight>0
+  }),"NOVA is present with JavaScript blocked")
   const pins=page.locator(".pin:visible")
   const readPins=()=>pins.evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
   const firstLabels=await readPins()
@@ -118,7 +130,9 @@ try {
    await button("Close campus map").click()
   }
   await audit()
-  await page.locator(".welcome canvas").waitFor()
+  await bot.locator("canvas[data-painted]").waitFor()
+  assert.equal(await frame.evaluate(el=>getComputedStyle(el,"::before").content),"none")
+  assert.deepEqual(await bot.boundingBox(),bounds,"NOVA keeps the same space at handoff")
   await button("Ask about my work").click()
   await page.locator(".guidePanel").getByText("Hide guide",{exact:true}).click()
   assert.equal(await page.locator(".welcome").count(),0)

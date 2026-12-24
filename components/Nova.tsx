@@ -9,6 +9,7 @@ type Mood={quiet:boolean;room:boolean;event:string;attention:boolean}
 // Build a joint hierarchy once. Symmetric parts share geometry and finishes.
 function buildGuide(){
  const root=new T.Group()
+ root.rotation.y=.145 // Match the still while the first frame is being composed.
  const cache=new Map<string,T.BufferGeometry>()
  const shell=new T.MeshStandardMaterial({color:"#e7edf5",roughness:.27,metalness:.24})
  const blue=new T.MeshStandardMaterial({color:"#437fc7",roughness:.22,metalness:.36})
@@ -116,8 +117,10 @@ function Character({quiet,room,event,attention}:Mood){
   const id=setInterval(()=>{if(visible&&!document.hidden&&!document.querySelector("dialog[open]"))invalidate()},node.clientWidth<120?72:50)
   return ()=>{clearInterval(id);observer.disconnect()}
  },[gl,invalidate,quiet,event,attention])
- useFrame((_,delta)=>{
+ useFrame(({gl:renderer},delta)=>{
   const t=timing.current
+  // The browser paints this attribute and the R3F draw in the same frame.
+  if(!t.last)renderer.domElement.setAttribute("data-painted","true")
   if(t.last!==event){t.age=0;t.last=event}
   if(!quiet){t.time+=Math.min(.09,delta);t.age+=Math.min(.09,delta)}
   const age=quiet?10:t.age,time=quiet?0:t.time

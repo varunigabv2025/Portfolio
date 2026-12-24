@@ -27,14 +27,16 @@
 .welcome p{display:block;font-size:clamp(14px,1.12vw,17px);line-height:1.46;color:var(--silver);text-wrap:pretty}
 .invite{min-height:44px;color:var(--accent);gap:7px}
 .invite:hover{color:white}
-.host,.hostSpace{display:block;flex:none;width:min(13.3vw,23vh,204px);aspect-ratio:1;position:relative;background:transparent;-webkit-tap-highlight-color:transparent}
+.host{display:block;flex:none;width:min(13.3vw,23vh,204px);aspect-ratio:1;position:relative;background:transparent;-webkit-tap-highlight-color:transparent}
 .host>span{display:block;width:100%;height:100%;pointer-events:none}
+/* Retain the first frame through hydration, lazy imports and WebGL initialization. */
+.host>span:before{content:"";position:absolute;inset:0;background:center/contain no-repeat var(--nova-frame)}
+.host>span:has(canvas[data-painted]):before{content:none}
 .host{transition:filter .25s;filter:drop-shadow(0 7px 8px #040d1f7a)}
 .host:focus{outline:none}
 .host:focus-visible:after{content:"Ask NOVA";position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;padding:3px 7px;border-radius:5px;background:#a6e5ff;color:#071322}
 .host:hover,.host:focus-visible{filter:drop-shadow(0 1px 13px #7bd7ff65)}
 .dismiss{position:absolute;right:-10px;top:calc(50% - 57px);width:44px;height:44px;color:#b2c4dc}
-.flat .hostSpace{display:none}
 .flat .welcome{margin-left:0;max-width:310px}
 .guidePanel{background:linear-gradient(150deg,#142b45,#081321);border:1px solid #8ddfff47}
 .guidePanel .row{justify-content:space-between;width:100%}
@@ -61,7 +63,7 @@
 .walk .caption h1{font-size:clamp(34px,4.15vw,70px);text-wrap:balance}
 .walk .story small,.caption strong{color:var(--accent)}
 .guidance{display:flex;align-items:center;gap:6px;margin:clamp(10px,2vh,24px) 0 0}
-.guidance :is(.host,.hostSpace){width:min(11vw,21vh,166px);margin-left:-1vw}
+.guidance .host{width:min(11vw,21vh,166px);margin-left:-1vw}
 .guideNote{position:relative;max-width:23em;font-size:clamp(14px,1.04vw,17px);line-height:1.45;
  padding:12px 16px 3px;background:linear-gradient(115deg,#18314bce,#0d1e33ad);
  border:1px solid #89d7ff40;border-radius:4px 18px 18px 18px;color:#e0eefb}
@@ -105,7 +107,7 @@
  .intro h1{font-size:min(4.6vw,8vh);margin:7px 0}
  .intro .actions{margin-top:10px}
  .intro .links{margin:0}
- .welcome .host,.hostSpace{width:min(10vw,19vh)}
+ .welcome .host{width:min(10vw,19vh)}
  .exhibitBar{bottom:3%}
 }
 @media(max-width:759px){
@@ -119,7 +121,7 @@
  .city .intro .links a{font-size:12px;gap:2px}
  .intro .links svg{width:12px}
  .welcome{grid-column:1/-1;gap:4px;margin:5px 0 0 -8px;max-width:365px}
- .welcome .host,.hostSpace{width:min(27vw,14.6vh,118px)}
+ .welcome .host{width:min(27vw,14.6vh,118px)}
  .welcome p{font-size:13px;line-height:1.32;margin:0}
  .invite{font-size:13px;min-height:44px}
  .dismiss{top:0;right:-12px}
@@ -129,12 +131,12 @@
  .walk .multi:not(.no3d) .script{top:56%;height:44%}
  .multi:not(.no3d) .exhibitBar{top:calc(56% - 100px);bottom:auto;left:50%;width:min(92%,390px)}
  .guidance{gap:3px;margin-top:8px}
- .guidance :is(.host,.hostSpace){width:min(25vw,13vh,105px);margin-left:-2vw}
+ .guidance .host{width:min(25vw,13vh,105px);margin-left:-2vw}
  .guideNote{padding:8px 10px 0;font-size:13px;line-height:1.35;border-radius:4px 13px 13px 13px}
  .room8 .guideNote{padding-bottom:8px}
  .walk .room8:not(.no3d) .script{height:max(47%,min(382px,66%));top:auto;bottom:0}
  .walk .room8:not(.no3d) .shade{background:linear-gradient(transparent 24%,#081321 45%)}
- .room8 .guidance :is(.host,.hostSpace){width:min(22vw,10vh)}
+ .room8 .guidance .host{width:min(22vw,10vh)}
  .guidePanel form input{padding:0 5px}
  .exhibitBar{padding:2px 5px 0;border-radius:17px}
  .exhibitBar button{font-size:12px;gap:1px}
@@ -149,7 +151,7 @@
 @media(max-width:759px) and (max-height:740px){
  .city .intro{top:1.5%}
  .welcome{margin-top:0}
- .welcome .host,.hostSpace{width:20vw;max-width:76px}
+ .welcome .host{width:20vw;max-width:76px}
  .welcome p{font-size:12px}
  .city .intro h1{margin:2px 0 5px}
  .walk .multi:not(.no3d) .environment{height:40%}
@@ -170,7 +172,7 @@
  .multi:not(.no3d) .exhibitBar{left:72%!important;width:48%!important;top:auto;bottom:1%}
 }
 @media(prefers-reduced-motion:no-preference){
- .room.rendered:not(.entering) .exhibitBar,.host canvas{animation:revealExhibit .35s ease-out}
+ .room.rendered:not(.entering) .exhibitBar{animation:revealExhibit .35s ease-out}
 }
 
 @media(min-width:1281px){
@@ -179,7 +181,7 @@
 }
 @media(max-width:759px) and (min-height:661px) and (max-height:740px){
  .city .welcome{margin-top:10px}
- .welcome .host,.hostSpace{width:23vw;max-width:90px}
+ .welcome .host{width:23vw;max-width:90px}
 }
 @media(max-width:759px) and (min-height:740px){
  .city .welcome{margin-top:11px}
@@ -213,6 +215,6 @@
 }
 @media(max-width:419px),(min-width:760px) and (max-width:900px){
  .tourActions .discover svg{display:none}
- .guidance:has(.tourActions) :is(.host,.hostSpace){width:min(21vw,11vh,82px)}
+ .guidance:has(.tourActions) .host{width:min(21vw,11vh,82px)}
  .guidance:has(.tourActions) .guideNote{padding-inline:8px}
 }

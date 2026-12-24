@@ -37,14 +37,13 @@ function ContactDetails({info}:{info:Personal}){
 }
 
 type GuideProps={ask:()=>void;hidden:boolean;leading:boolean;end:()=>void;finish:()=>void}
-function Host({ask,quiet,event,room=false}:{ask:()=>void;quiet:boolean;event:string;room?:boolean}){
+function Host({ask,quiet,event,room=false,live}:{ask:()=>void;quiet:boolean;event:string;room?:boolean;live:boolean}){
  const [attention,set]=useState(false),[failed,fail]=useState(false)
- if(failed)return null
  return <button className="host" aria-label={room?"Ask NOVA about this exhibit":"Meet NOVA"} onClick={ask}
    onPointerEnter={()=>set(true)} onPointerLeave={()=>set(false)} onFocus={()=>set(true)} onBlur={()=>set(false)}>
-  <span aria-hidden="true"><Guard fail={()=>fail(true)}><Suspense fallback={null}>
+  <span aria-hidden="true">{live&&!failed&&<Guard fail={()=>fail(true)}><Suspense fallback={null}>
    <Nova {...{quiet,event,attention,room}}/>
-  </Suspense></Guard></span>
+  </Suspense></Guard>}</span>
  </button>
 }
 
@@ -186,7 +185,7 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
  {ch===8&&<ContactDetails info={info}/>}
  </div>
  <div className={guided?"guidance":undefined}>
- {guided&&!failed&&(loaded&&!entering?<Host ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>:<div className="hostSpace"/>)}
+ {guided&&<Host live={loaded&&!entering&&!failed} ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>}
  <div className={guided?"guideNote":undefined}>
  {guided&&<div key={position} className="tip"><b>NOVA</b> {guide.leading?narration({ch,index},info):tourTip({ch,index},info)}</div>}
  <div className={guide.leading?"tourActions":undefined}>
@@ -355,7 +354,7 @@ export default function Home(){
    <div className="actions"><button className="primary" onClick={hidden?()=>go(1,true):startTour}>{hidden?"Explore Museum":"Tour with NOVA"} <ArrowRight size={18}/></button></div>
    <Contact info={info}/>
    {!hidden&&<div className="welcome">
-     {live?<Host quiet={quiet||paused} ask={guide.ask} event="welcome"/>:<div className="hostSpace"/>}
+     <Host live={live} quiet={quiet||paused} ask={guide.ask} event="welcome"/>
      <div><p>{finished?"Thanks for exploring with me! Pick a building to revisit your favorite stop.":welcome(info)}</p>
      <button className="invite" onClick={guide.ask}><Sparkles size={15}/> Ask NOVA <ArrowUpRight size={14}/></button></div>
      <button className="dismiss" aria-label="Hide guide" onClick={toggle}><X size={16}/></button>

@@ -60,7 +60,7 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
   if(!state.started){state.started=true;onReady()}
   else if(!skip)state.entry+=Math.min(delta,.095)
   if(state.last!==index){state.slide=state.last<0?-1000:performance.now();state.from=state.at;state.last=index}
-  const t=quiet||skip?1:Math.min(1,state.entry/1.28)
+  const t=quiet||skip?1:Math.min(1,state.entry/1.16)
   const approach=1-T.MathUtils.smootherstep(t,.27,1)
   if(t<1)invalidate()
   // Fill the portrait viewport at the threshold. Ease back to the exhibit
@@ -119,19 +119,19 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
   }
   if(spinner.current)spinner.current.rotation.y=state.time*.19+index*.6
  })
- const accent=ch===1?"#ffba67":ch===3?"#ffcb81":"#ffc58a"
+ const accent="#8ddfff"
  return <>
-  <color attach="background" args={[ch===8?"#fbaf7d":"#e2b498"]}/>
-  <fog attach="fog" args={[ch===8?"#815966":"#dfaf97",19,ch===8?48:60]}/>
-  <hemisphereLight args={["#f7fbff","#e4c9a8",ch===2||ch===7?1.0:1.65]}/>
-  <directionalLight color={ch===8?"#ffbc83":"#ffe0ba"} intensity={ch===8?2.6:1.5} position={ch===8?[7,5,-5]:[5,6,4]} castShadow
+  <color attach="background" args={[ch===8?"#c2e7f9":"#6c99c4"]}/>
+  <fog attach="fog" args={[ch===8?"#6c91b4":"#8fbadd",19,ch===8?48:60]}/>
+  <hemisphereLight args={["#f7fbff","#d0e9f8",ch===2||ch===7?1.0:1.65]}/>
+  <directionalLight color={ch===8?"#d1e8ff":"#eef2f8"} intensity={ch===8?2.6:1.5} position={ch===8?[7,5,-5]:[5,6,4]} castShadow
     shadow-mapSize={[small?512:1024,small?512:1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={11} shadow-camera-bottom={-11} shadow-bias={-.0004} shadow-normalBias={.025}/>
   <pointLight position={[3.2,4.92,-.55]} intensity={ch===3?24:13} color={accent} distance={12}/>
-  <pointLight position={[-2,3.9,2.55]} intensity={19} color={ch===7?"#f75c41":"#ffd3aa"} distance={11}/>
+  <pointLight position={[-2,3.9,2.55]} intensity={19} color="#b0d5ff" distance={11}/>
   <primitive object={hall.root} dispose={null}/>
   {ch===2&&<group position={[index*8,3,0]}>
-    <pointLight position={[0,1,2.85]} color="#ffdda3" intensity={hover?33:19} distance={9}/>
-    <pointLight position={[-2,.2,1.3]} color="#ffc792" intensity={9} distance={6}/>
+    <pointLight position={[0,1,2.85]} color="#ecf1f7" intensity={hover?33:19} distance={9}/>
+    <pointLight position={[-2,.2,1.3]} color="#e7edf5" intensity={9} distance={6}/>
     <mesh onClick={e=>{e.stopPropagation();step(1,true)}}
      onPointerOver={()=>{highlight(true);Object.assign(gl.domElement.style,{cursor:"pointer"})}}
      onPointerOut={()=>{highlight(false);Object.assign(gl.domElement.style,{cursor:""})}}>
@@ -145,27 +145,27 @@ function Installation({arrived,ch,item,index,quiet,skip,step,interactive,onReady
     highlight(true);Object.assign(gl.domElement.style,{cursor:"pointer"});invalidate()
    }}
    onPointerOut={()=>{highlight(false);Object.assign(gl.domElement.style,{cursor:""});invalidate()}}>
-    <mesh position-z={-.014}><planeGeometry args={[6.26,3.31]}/><meshBasicMaterial ref={rim} color="#ffd28a" transparent depthWrite={false}/></mesh>
+    <mesh position-z={-.014}><planeGeometry args={[6.26,3.31]}/><meshBasicMaterial ref={rim} color="#e9eef6" transparent depthWrite={false}/></mesh>
     <mesh><planeGeometry args={[6.18,3.23]}/><meshBasicMaterial map={display}/></mesh>
     <mesh position-z={.007}><planeGeometry args={[6.18,3.23]}/><meshBasicMaterial ref={fade} transparent opacity={0} depthWrite={false}/></mesh>
-    <pointLight ref={light} position={[0,0,.35]} color="#ffd194" distance={5} intensity={0}/>
+    <pointLight ref={light} position={[0,0,.35]} color="#e9eff6" distance={5} intensity={0}/>
   </group>}
   {!skip&&<group ref={doorway}>
    {[-1,1].map(side=><group key={side}>
-    <mesh position-x={side*1.8}><boxGeometry args={[3.6,6,.04]}/><meshStandardMaterial color="#59402c" metalness={.25} roughness={.19} transparent opacity={.71} depthWrite={false}/></mesh>
-    <mesh><boxGeometry args={[.022,6,.03]}/><meshStandardMaterial color="#80583c" metalness={.45}/></mesh>
-    <mesh position={[side*.002,0,.023]}><boxGeometry args={[.006,6,.009]}/><meshBasicMaterial color="#f9deb0"/></mesh>
-    <mesh position={[side*.06,0,.045]}><cylinderGeometry args={[.007,.007,.24,12]}/><meshStandardMaterial color="#ffe4a6" metalness={.55}/></mesh>
-    {[-.095,.095].map(y=><mesh key={y} position={[side*.06,y,.032]}><boxGeometry args={[.014,.014,.023]}/><meshStandardMaterial color="#826e5a"/></mesh>)}
-    {[-.12,.12].map(y=><mesh key={y} position={[side*1.8,y,.03]}><boxGeometry args={[3.6,.009,.005]}/><meshBasicMaterial color="#ffe3b9" transparent opacity={.51}/></mesh>)}
+    <mesh position-x={side*1.8}><boxGeometry args={[3.6,6,.04]}/><meshStandardMaterial color="#142b45" metalness={.25} roughness={.19} transparent opacity={.71} depthWrite={false}/></mesh>
+    <mesh><boxGeometry args={[.022,6,.03]}/><meshStandardMaterial color="#396ba7" metalness={.45}/></mesh>
+    <mesh position={[side*.002,0,.023]}><boxGeometry args={[.006,6,.009]}/><meshBasicMaterial color="#ecf1f7"/></mesh>
+    <mesh position={[side*.06,0,.045]}><cylinderGeometry args={[.007,.007,.24,12]}/><meshStandardMaterial color="#eef2f8" metalness={.55}/></mesh>
+    {[-.095,.095].map(y=><mesh key={y} position={[side*.06,y,.032]}><boxGeometry args={[.014,.014,.023]}/><meshStandardMaterial color="#4682c8"/></mesh>)}
+    {[-.12,.12].map(y=><mesh key={y} position={[side*1.8,y,.03]}><boxGeometry args={[3.6,.009,.005]}/><meshBasicMaterial color="#eff3f8" transparent opacity={.51}/></mesh>)}
    </group>)}
   </group>}
   {ch===3&&<group ref={spinner} position={[3.43,1.49,-1.69]} scale={.87}>
     {Array.from({length:9},(_,i)=><group key={i} rotation={[0,i*6.283/9,0]}>
-      <mesh position={[1.53,Math.sin(i*3)*.35,0]}><icosahedronGeometry args={[.135,1]}/><meshStandardMaterial color={accent} emissive="#a3511c"/></mesh>
+      <mesh position={[1.53,Math.sin(i*3)*.35,0]}><icosahedronGeometry args={[.135,1]}/><meshStandardMaterial color={accent} emissive="#417bc0"/></mesh>
       <mesh position={[.76,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.016,.016,1.54,6]}/><meshBasicMaterial color={accent}/></mesh>
     </group>)}
-    <mesh><icosahedronGeometry args={[.45,1]}/><meshStandardMaterial color="#ffdfa8" wireframe/></mesh>
+    <mesh><icosahedronGeometry args={[.45,1]}/><meshStandardMaterial color="#edf2f7" wireframe/></mesh>
   </group>}
  </>
 }

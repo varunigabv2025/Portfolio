@@ -114,9 +114,9 @@ function Districts(props:SceneProps){
   if(a){
    // Keep a long GPU frame from skipping straight through the approach.
    trip.time+=Math.min(delta,.095)
-   t=reduced?1:Math.min(1,trip.time/1.42)
+   t=reduced?1:Math.min(1,trip.time/1.55)
    // Settle on the building first, then descend and push in along the door normal.
-   const from=trip.from,aim=T.MathUtils.smootherstep(t,0,.79)
+   const from=trip.from,aim=T.MathUtils.smootherstep(t,0,.73)
    const descend=T.MathUtils.smootherstep(t,.21,.91)
    const yaw=Math.atan2(Math.sin(from.angle),Math.cos(from.angle))
    p.x=T.MathUtils.lerp(from.x,a.x,aim)
@@ -135,7 +135,7 @@ function Districts(props:SceneProps){
   const wide=Math.max(portrait?31:43,w/h*(portrait?49:25.5))/p.zoom
   // Logarithmic zoom avoids rushing the last few metres. Both cameras end
   // and start with the same door seam and handle spacing on every aspect.
-  const zoom=T.MathUtils.smoothstep(t,.13,1)
+  const zoom=T.MathUtils.smootherstep(t,.12,1)
   const units=wide*Math.pow(Math.min(1,w/h)/wide,zoom)
   cam.near=a?Math.max(.1,55-Math.max(.66,units*.55)):.1
   cam.left=-units*cx;cam.right=units*(1-cx)
@@ -176,10 +176,10 @@ function Districts(props:SceneProps){
   if(moving)invalidate()
  })
  return <>
-  <color attach="background" args={["#ebae85"]}/>
-  <fog attach="fog" args={["#ffc592",57,79]}/>
+  <color attach="background" args={["#99bce1"]}/>
+  <fog attach="fog" args={["#bfdaf1",57,79]}/>
   <hemisphereLight args={["#bdd9ff","#7185ad",1.44]}/>
-  <directionalLight position={[14,12,-6]} intensity={3.8} color="#ffce94" castShadow
+  <directionalLight position={[14,12,-6]} intensity={3.8} color="#e7edf5" castShadow
     shadow-mapSize={[small?1024:2048,small?1024:2048]} shadow-camera-left={-20} shadow-camera-right={20}
     shadow-camera-top={20} shadow-camera-bottom={-20} shadow-camera-far={65} shadow-normalBias={.025} shadow-bias={-.00028}/>
   <primitive object={city.group} dispose={null}/>

@@ -24,10 +24,10 @@ type Select={seen:number[];active:number;visit:(i:number)=>void}
 export function MapPlan({active,visit,seen,large=false}:Select&{large?:boolean}){
  return <div className={large?"plan atlas":"plan"} aria-label={large?"District map":"Mini-map"} role="group">
  <svg viewBox="0 0 300 225" preserveAspectRatio="none" aria-hidden="true">
- <rect width="300" height="225" fill="#594534"/>
- <path d="M5 4H295V144H5ZM5 165H244V220H5Z" fill="#372e28"/>
- <path d="M100 0V225M200 0V225M0 75H300" stroke="#8f7658" strokeWidth="9"/>
- {districts.map((d,i)=><rect key={i} rx="5" x={120+Math.sign(d.x)*96} y={96.5+Math.sign(d.z)*72} width="60" height="32" fill={i===active?"#cf9754":"#62513e"}/>)}
+ <rect width="300" height="225" fill="#234366"/>
+ <path d="M5 4H295V144H5ZM5 165H244V220H5Z" fill="#132942"/>
+ <path d="M100 0V225M200 0V225M0 75H300" stroke="#5692cf" strokeWidth="9"/>
+ {districts.map((d,i)=><rect key={i} rx="5" x={120+Math.sign(d.x)*96} y={96.5+Math.sign(d.z)*72} width="60" height="32" fill={i===active?"#86cff3":"#2b5079"}/>)}
  </svg>
  {districts.map((d,i)=>{const Icon=icons[i];return <button key={i} style={{left:50+Math.sign(d.x)*32+"%",top:50+Math.sign(d.z)*32+"%"}} data-seen={seen.includes(i)} aria-current={i===active?"location":undefined} aria-label={"Map · "+d.title+(seen.includes(i)?" · visited":"")} title={d.label+(seen.includes(i)?" · visited":"")} onClick={()=>visit(i)}><Icon size={large?22:17}/>{large&&d.label}{seen.includes(i)&&<span className="visited"><Check size={11}/></span>}</button>})}
  </div>

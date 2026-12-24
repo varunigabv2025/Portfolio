@@ -1,4 +1,4 @@
-import {all,archive,projects,source,person} from "./profile.ts"
+import {all,archive,projects,source,person,experience} from "./profile.ts"
 import {answer,related} from "./answers.ts"
 import {exhibits,events,projectCategories,skillGroups} from "./exhibits.ts"
 import {chapters,type Personal} from "./districts.ts"
@@ -7,7 +7,33 @@ export type Focus={ch:number;index:number}
 export type Result={text:string;href:string;external?:boolean}
 export function welcome(info:Personal){
  const name=info.name?.split(" ")[0]
- return "Welcome to "+(name?name+"'s":"my")+" digital museum. I'm NOVA, your virtual guide."
+ return "I’m NOVA. Pick a building or follow me through "+(name?name+"'s":"the")+" museum."
+}
+// Keep prompts attached to projects even if their gallery order changes.
+const projectTips:Record<string,string>={
+ ResearchMateAI:"Follow an answer back to the page it came from.",
+ Skillgap:"See why the model was tested on synthetic data.",
+ "concurrent-job-processor":"Dispatch a job, then retry the one that fails.",
+ AccessAI:"Compare the fastest route with the best documented one.",
+ SentryLight:"See how the model did on 252 test images.",
+ MiniLedger:"Try the demo account to explore sample loans.",
+ Feedant:"Send two requests for the last place and see who gets it.",
+ SkillHive:"See how GitHub activity backs up a résumé.",
+ "Autonomous-customer-care-ai":"Trace a support answer to the knowledge base.",
+ "Github-analyser":"Look for evidence of tests and automation in a repo."
+}
+export function tourTip({ch,index}:Focus,info:Personal){
+ switch(ch){
+  case 1:return "Meet the developer here, then head to Projects."
+  case 2:return projectTips[all[index]?.repo]||"Open the project to explore its code."
+  case 3:return "Follow "+exhibits(ch,info)[index]?.title+" into a project in the skill graph."
+  case 4:return (info.experience||experience)[index]?.repo?"Open this story to find the code on GitHub.":"Open this role to see the work behind it."
+  case 5:return index?"Compare the two ways these models were tested.":"Next, see how these studies shaped two AI projects."
+  case 6:return ["Compare prediction with classification.","Review the Python fundamentals tested here.","See which SQL queries this credential covers."][index]||"Check the skills behind this credential."
+  case 7:return events(info)[index]?.repo?"Open the event to explore the team’s code.":"Start with this finalist story, then explore the team entries."
+  case 8:return "That’s our last stop. Get in touch or head back to the map."
+  default:return welcome(info)
+ }
 }
 export function introduction({ch,index}:Focus,info:Personal){
  if(!ch)return welcome(info)

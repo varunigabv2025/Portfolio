@@ -20,7 +20,7 @@ export default function Assistant({visit,personal,quick,focus,dialog,hidden,togg
  <button className="ask" onClick={()=>dialog.current?.showModal()} aria-label="Ask about my work" title="Ask NOVA"><Sparkles size={17}/><span>NOVA</span></button>
  <dialog ref={dialog} className="guidePanel" aria-labelledby="assistant" onClose={()=>{change("");ask("")}}>
   <div className="row"><h2 id="assistant">Ask NOVA</h2><button aria-label="Close assistant" onClick={()=>dialog.current?.close()}><X/></button></div>
-  <small>Local guide · searches portfolio records</small>
+  <small>Portfolio guide · Local search</small>
   <p>{introduction(focus,personal)}</p>
   {focus.ch===8&&<div className="guideLinks">
    {personal.linkedin&&<a href={personal.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}

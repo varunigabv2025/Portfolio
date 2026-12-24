@@ -154,7 +154,19 @@ try {
    await waitTitle("ResearchMate AI")
    await page.waitForTimeout(480)
   }
-  await page.locator(".room>.host").click()
+  const guideBot=page.locator(".room .guidance .host")
+  assert.match(await page.locator(".tip").innerText(),/Follow an answer/)
+  await guideBot.focus()
+  assert.equal(await guideBot.evaluate(b=>getComputedStyle(b).outlineStyle),"none")
+  await guideBot.press("Enter")
+  const input=page.getByRole("textbox",{name:"Portfolio question"})
+  await input.focus()
+  assert.ok(await input.evaluate(el=>{
+    const box=el.getBoundingClientRect(),go=el.nextElementSibling.getBoundingClientRect()
+    const form=el.form.getBoundingClientRect(),panel=el.closest("dialog").getBoundingClientRect()
+    return getComputedStyle(el).outlineStyle==="none"&&getComputedStyle(el.form).boxShadow!=="none"&&
+     panel.top<form.top&&form.bottom<panel.bottom&&box.right<go.left&&go.right<form.right&&Math.abs(box.top-go.top)<1&&go.height>=44
+  }),"Search input and submit share one aligned focus surface")
   assert.match(await page.locator(".guidePanel p").first().innerText(),/ResearchMate AI/)
   await button("Tech stack").click()
   assert.match(await page.locator(".results").innerText(),/pgvector/)
@@ -163,6 +175,7 @@ try {
   await waitTitle("GitHub Intelligence Analyzer")
   await button("Previous exhibit").click()
   await waitTitle("ResolveAI")
+  assert.match(await page.locator(".tip").innerText(),/knowledge base/)
   await page.locator(".upNext").click()
   await waitTitle("GitHub Intelligence Analyzer")
   await page.locator(".meter input").press("Home")

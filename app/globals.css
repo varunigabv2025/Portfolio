@@ -298,7 +298,7 @@ h1[tabindex="-1"]:focus{outline:none}
  .navigation .resume{font-size:0;gap:0;padding:0 9px}
  .navigation .resume svg{width:17px}
  .navigation .right{gap:5px}
- .navigation .right>*{min-height:36px;height:36px}
+ .navigation .right>:is(button,a){min-height:36px;height:36px}
  .navigation .ask,.navigation .menu{width:36px}
  .intro{top:4.9%;width:94%;left:3%}
  .intro .links{margin-top:6px;gap:19px;justify-content:center}

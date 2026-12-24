@@ -8,7 +8,7 @@ import Exhibition,{ProjectList,Reading} from "../components/Exhibition"
 import {useMuseumWalk} from "../components/ExhibitNavigation"
 import Skills,{SkillList} from "../components/Skills"
 import {chapters,chapterFor,startView,privateReview,type Personal} from "../lib/districts"
-import {welcome} from "../lib/guide"
+import {welcome,tourTip} from "../lib/guide"
 import {exhibits,subjects,events} from "../lib/exhibits"
 import {experience,credentials,projects,source,person,publicProfile} from "../lib/profile"
 
@@ -157,7 +157,9 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
   const resize=new ResizeObserver(measure)
   resize.observe(region)
   return ()=>resize.disconnect()
- },[walk,position])
+ },[walk,position,guide.hidden])
+ const guided=!guide.hidden&&!failed
+ const action=["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]
  const hero=ch===1?"Welcome to the museum.":ch===8?"Rooftop lounge":item.title
  return <main className="museum">
  <div className="walk" tabIndex={0} aria-label="Campus tour. Scroll or use the arrow keys to walk between exhibits." ref={walk} onScroll={scroll} {...gesture}>
@@ -175,7 +177,14 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
  <h1 tabIndex={-1}>{hero}</h1>
  {ch!==1&&ch!==8&&<strong>{item.caption}</strong>}
  <p>{ch===1?"My ten projects are in the engineering tower. First up, see how ResearchMate AI traces an answer back to the page that supports it.":item.detail}</p>
- {ch===8?<ContactDetails info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]} <ArrowUpRight size={16}/></button>}
+ {ch===8&&<ContactDetails info={info}/>}
+ </div>
+ <div className={guided?"guidance":undefined}>
+ {guided&&(loaded&&!entering?<Host ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>:<div className="hostSpace"/>)}
+ <div className={guided?"guideNote":undefined}>
+ {guided&&<div key={position} className="tip"><b>NOVA</b> {tourTip({ch,index},info)}</div>}
+ {ch!==8&&<button className="discover" onClick={()=>read(true)}>{action} <ArrowUpRight size={16}/></button>}
+ </div>
  </div>
  </div>
  {!multiple&&<button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
@@ -184,7 +193,6 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
    <b>Next · {nextLabel}</b></span></>:<><Map size={17}/>{nextLabel}</>}
  </button>}
  </div>
- {!entering&&loaded&&!failed&&!guide.hidden&&<Host ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>}
  {multiple&&<nav className="exhibitBar" aria-label={label+" exhibits"} inert={entering}>
    <button aria-label="Previous exhibit" onClick={e=>step(-1,e.detail>0)}><ChevronLeft size={18}/><span>Previous</span></button>
    <div className="meter">

@@ -73,7 +73,7 @@ test("Solo builds have a technical focus and only team records identify a contri
  assert.equal(archive.find(p=>p.contribution).repo,"SkillHive")
 })
 
-import {guide,introduction,welcome} from "../lib/guide.ts"
+import {guide,introduction,welcome,tourTip} from "../lib/guide.ts"
 const focus={ch:2,index:2}
 test("Guide scopes sources, demos and stacks to the selected project",()=>{
  assert.match(introduction(focus,{}),/GoTask/)
@@ -94,4 +94,12 @@ test("NOVA uses local evidence, contextual routes and unavailable states",()=>{
  assert.ok(guide("web projects",focus,{}).length>=2)
  assert.ok(guide("AI/ML projects",focus,{}).length>=2)
  for(let ch=1;ch<chapters.length;ch++)assert.ok(introduction({ch,index:0},{}))
+})
+
+test("NOVA guides all eight stops and gives each project its own cue",()=>{
+ for(let ch=1;ch<=8;ch++){
+  const tips=exhibits(ch,{}).map((_,index)=>tourTip({ch,index},{}))
+  assert.ok(tips.length&&tips.every(t=>t&&!t.includes("undefined")))
+  if(ch===2)assert.equal(new Set(tips).size,10)
+ }
 })

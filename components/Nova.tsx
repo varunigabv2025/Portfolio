@@ -16,7 +16,6 @@ function buildGuide(){
  const glass=new T.MeshPhongMaterial({color:"#030917",specular:"#314464",shininess:78})
  const ice=new T.MeshBasicMaterial({color:"#8dffff",toneMapped:false})
  const glint=new T.MeshBasicMaterial({color:"#f8faff"})
- const ring=new T.MeshBasicMaterial({color:"#437fc7"})
  function pivot(parent:T.Group,x:number,y:number,z=0){
   const g=new T.Group()
   g.position.set(x,y,z);parent.add(g);return g
@@ -78,12 +77,6 @@ function buildGuide(){
   part(elbow,joint,-s*.129,-.414,.114,.103,.15,.115)
   return {arm,elbow,eye,leg}
  })
- // Machined platform with a recessed edge and a soft footprint.
- part(root,joint,0,-1.315,0,2.36,.155,1.96)
- part(root,blue,0,-1.286,0,2.36,.091,1.94)
- part(root,joint,0,-1.258,0,2.28,.083,1.91)
- arc(root,ring,0,-1.25,0,1.065,.015,0,Math.PI*2).rotation.x=-Math.PI/2
- for(const side of [-1,1])part(root,glass,side*.31,-1.22,0,.86,.04,.91)
  function pose(time:number,age:number,delta:number,quiet:boolean,attention:boolean,room:boolean){
   const gesture=T.MathUtils.smoothstep(age,0,.42)*(1-T.MathUtils.smoothstep(age,1.54,2.28))
   const blink=quiet?1:1-.94*Math.pow(Math.max(0,Math.cos(time*1.57+1.6)),85)
@@ -105,7 +98,7 @@ function buildGuide(){
  }
  return {root,pose,release(){
   cache.forEach(g=>g.dispose())
-  for(const m of [shell,joint,blue,ice,glass,glint,ring])m.dispose()
+  for(const m of [shell,joint,blue,ice,glass,glint])m.dispose()
  }}
 }
 function Character({quiet,room,event,attention}:Mood){

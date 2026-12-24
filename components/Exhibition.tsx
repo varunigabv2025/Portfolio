@@ -181,7 +181,7 @@ export default function Exhibition({index}:{index:number}){
  </div>
  {visual&&<div className="demonstration">
  {study&&<Process p={study}/>}
- {p.repo==="MiniLedger"&&<figure><Image loading="eager" unoptimized src="/miniledger.png" width="390" height="795" alt="MiniLedger sign-in with a phone field and an instant demo option"/><figcaption>MiniLedger · Local web build</figcaption></figure>}
+ {p.repo==="MiniLedger"&&<figure><Image loading="eager" unoptimized src={(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/miniledger.png"} width="390" height="795" alt="MiniLedger sign-in with a phone field and an instant demo option"/><figcaption>MiniLedger · Local web build</figcaption></figure>}
  {p.repo==="Feedant"&&<Competition/>}
  </div>}
  </article>

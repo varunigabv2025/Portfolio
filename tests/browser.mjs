@@ -40,6 +40,17 @@ try {
     errors.push(...findings)
   }
   const checkCue=async()=>{
+    const bar=page.locator(".exhibitBar")
+    if(await bar.count()){
+     const b=await bar.boundingBox()
+     assert.ok(b.x>=0&&b.x+b.width<=width&&b.y+b.height<=(await page.locator(".wayfinding").boundingBox()).y)
+     assert.match(await bar.innerText(),width<760?/Swipe up or tap/:/Scroll or click/)
+     assert.ok(await bar.locator("button,input").evaluateAll(nodes=>nodes.every(el=>{
+      const r=el.getBoundingClientRect()
+      return r.height>=44&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+     })))
+     return
+    }
     const cue=page.locator(".continue")
     await cue.waitFor()
     assert.match(await cue.innerText(),width<760?/Swipe up or tap/:/Scroll or click/)
@@ -78,7 +89,7 @@ try {
   }
   if(width===1440||width===390)await page.screenshot({path:"test-results/first-"+width+".png"})
   release()
-  await page.locator(".live canvas").waitFor()
+  await page.locator(".live .viewport canvas").waitFor()
   await page.locator(".campusStill").waitFor({state:"hidden"})
   if(name)assert.equal(await page.locator(".intro h1").textContent(),name+".")
   console.log("FCP",width,await page.evaluate(()=>performance.getEntriesByName("first-contentful-paint")[0]?.startTime))
@@ -107,7 +118,13 @@ try {
    await button("Close campus map").click()
   }
   await audit()
-  await button("Explore My World").click()
+  await page.locator(".welcome canvas").waitFor()
+  await button("Ask about my work").click()
+  await page.locator(".guidePanel").getByText("Hide guide",{exact:true}).click()
+  assert.equal(await page.locator(".welcome").count(),0)
+  await button("Ask about my work").click()
+  await button("Show guide").click()
+  await button("Explore Museum").click()
   if(width===1440)await page.locator(".skipMotion").evaluate(b=>b.click())
   await page.locator(".room1.rendered").waitFor()
   assert.equal(await page.locator(".station,.marks,.rail,.hold").count(),0)
@@ -137,7 +154,21 @@ try {
    await waitTitle("ResearchMate AI")
    await page.waitForTimeout(480)
   }
+  await page.locator(".room>.host").click()
+  assert.match(await page.locator(".guidePanel p").first().innerText(),/ResearchMate AI/)
+  await button("Tech stack").click()
+  assert.match(await page.locator(".results").innerText(),/pgvector/)
+  await page.keyboard.press("Escape")
+  await page.locator(".meter input").press("End")
+  await waitTitle("GitHub Intelligence Analyzer")
+  await button("Previous exhibit").click()
+  await waitTitle("ResolveAI")
+  await page.locator(".upNext").click()
+  await waitTitle("GitHub Intelligence Analyzer")
+  await page.locator(".meter input").press("Home")
+  await waitTitle("ResearchMate AI")
   if(width===360){
+   await page.locator(".walk").focus()
    const names=new Set()
    for(let i=1;i<=10;i++){
     await page.waitForFunction(n=>document.querySelector(".script small").innerText.includes(n+" OF 10"),String(i).padStart(2,"0"))

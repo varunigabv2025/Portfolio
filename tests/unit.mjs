@@ -72,3 +72,26 @@ test("Solo builds have a technical focus and only team records identify a contri
  }
  assert.equal(archive.find(p=>p.contribution).repo,"SkillHive")
 })
+
+import {guide,introduction,welcome} from "../lib/guide.ts"
+const focus={ch:2,index:2}
+test("Guide scopes sources, demos and stacks to the selected project",()=>{
+ assert.match(introduction(focus,{}),/GoTask/)
+ assert.match(guide("Open GitHub",focus,{})[0].href,/concurrent-job-processor/)
+ assert.equal(guide("live demo",focus,{})[0].href,all[2].demo)
+ assert.match(guide("Tech stack",focus,{})[0].text,/Go/)
+ assert.match(guide("ResearchMate live demo",focus,{})[0].text,/No verified/)
+ assert.equal(guide("Python certification",focus,{}).length,1)
+ assert.equal(guide("team projects",focus,{}).length,1)
+ assert.match(guide("team projects",focus,{})[0].text,/SkillSwap/)
+ assert.equal(guide("solo projects",focus,{}).length,9)
+})
+test("NOVA uses local evidence, contextual routes and unavailable states",()=>{
+ assert.ok(welcome({name:"Ada B"}).includes("Ada's"))
+ for(const q of ["salary","unlisted qualification","CGPA","unknown projects",""])assert.deepEqual(guide(q,focus,{}),[])
+ assert.equal(guide("how do I reach her?",focus,{})[0].href,"#contact")
+ assert.ok(guide("compare papers",focus,{})[0].text.includes("ResearchMate"))
+ assert.ok(guide("web projects",focus,{}).length>=2)
+ assert.ok(guide("AI/ML projects",focus,{}).length>=2)
+ for(let ch=1;ch<chapters.length;ch++)assert.ok(introduction({ch,index:0},{}))
+})

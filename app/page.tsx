@@ -1,6 +1,6 @@
 "use client"
 import {useCallback,useLayoutEffect,useEffect,useRef,useMemo,useState,lazy,Suspense} from "react"
-import {Mail,Phone,Check,MapPin,ArrowUp,ArrowDown,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Pause,Play} from "lucide-react"
+import {Mail,Phone,Check,MapPin,ArrowUp,ArrowDown,ArrowRight,ArrowUpRight,FileDown,Layers,List,Map,Menu,X,SkipForward,Pause,Play,ChevronLeft,ChevronRight,Sparkles} from "lucide-react"
 import {Sound} from "../components/Sound"
 import {MapPlan,City,Guard,supportsWebGL} from "../components/City"
 import Assistant from "../components/Navigation"
@@ -8,9 +8,11 @@ import Exhibition,{ProjectList,Reading} from "../components/Exhibition"
 import {useMuseumWalk} from "../components/ExhibitNavigation"
 import Skills,{SkillList} from "../components/Skills"
 import {chapters,chapterFor,startView,privateReview,type Personal} from "../lib/districts"
+import {welcome} from "../lib/guide"
 import {exhibits,subjects,events} from "../lib/exhibits"
 import {experience,credentials,projects,source,person,publicProfile} from "../lib/profile"
 
+const Nova=lazy(()=>import("../components/Nova"))
 const Interior=lazy(()=>import("../components/Interior"))
 const two=(i:number)=>String(i+1).padStart(2,"0")
 function Resume({info}:{info:Personal}){
@@ -32,6 +34,18 @@ function ContactDetails({info}:{info:Personal}){
  </address>}
  <Contact info={info}/>
  </>
+}
+
+type GuideProps={ask:()=>void;hidden:boolean}
+function Host({ask,quiet,event,room=false}:{ask:()=>void;quiet:boolean;event:string;room?:boolean}){
+ const [attention,set]=useState(false),[failed,fail]=useState(false)
+ if(failed)return null
+ return <button className="host" aria-label={room?"Ask NOVA about this exhibit":"Meet NOVA"} onClick={ask}
+   onPointerEnter={()=>set(true)} onPointerLeave={()=>set(false)} onFocus={()=>set(true)} onBlur={()=>set(false)}>
+  <span aria-hidden="true"><Guard fail={()=>fail(true)}><Suspense fallback={null}>
+   <Nova {...{quiet,event,attention,room}}/>
+  </Suspense></Guard></span>
+ </button>
 }
 
 type Selection={ch:number;index:number;skill?:string}
@@ -112,7 +126,8 @@ function Overview({info,entry,highlight}:{info:Personal;entry:number;highlight:(
  {selection&&<DetailView overview selection={selection} info={info} close={()=>open(null)}/>}
  </main>
 }
-function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}:{
+function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,guide,select}:{
+ guide:GuideProps;select:(i:number)=>void;
  ch:number;info:Personal;reduced:boolean;skip:()=>void;instant:boolean;reveal:()=>void
  follow:(n:number)=>void;home:()=>void;expandMap:()=>void;paused:boolean
 }){
@@ -121,9 +136,12 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  const galleries=useMemo(()=>chapters.map((_,i)=>i===0?[]:exhibits(i,info).slice(0,i===1?1:undefined)),[info])
  const stops=useMemo(()=>galleries.flatMap((items,hall)=>items.map((item,index)=>({hall,index,item}))),[galleries])
  const entering=!instant&&!failed&&!reduced
- const {walk,position,step,gesture,scroll}=useMuseumWalk(stops,ch,follow,reduced||paused,entering,skip)
+ const {walk,position,step,gesture,scroll,seek}=useMuseumWalk(stops,ch,follow,reduced||paused,entering,skip)
  const {item,index}=stops[position]
  const next=stops[position+1]
+ const count=galleries[ch].length
+ const multiple=count>1
+ useLayoutEffect(()=>select(index),[select,index])
  const label=["","Welcome lobby","Projects","Skills","Experience","Education","Certifications","Hackathons","Rooftop lounge"][ch]
  const nextLabel=!next?"Return to campus":next.hall!==ch?chapters[next.hall].label+(ch===1?" · 10 projects":""):next.item.title
  const unavailable=useCallback(()=>{fail(true);reveal()},[reveal])
@@ -140,10 +158,10 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
   resize.observe(region)
   return ()=>resize.disconnect()
  },[walk,position])
- const hero=ch===1?"Welcome to my world.":ch===8?"Rooftop lounge":item.title
+ const hero=ch===1?"Welcome to the museum.":ch===8?"Rooftop lounge":item.title
  return <main className="museum">
  <div className="walk" tabIndex={0} aria-label="Campus tour. Scroll or use the arrow keys to walk between exhibits." ref={walk} onScroll={scroll} {...gesture}>
- <section className={"room room"+ch+(failed?" no3d":"")+(loaded?" rendered":"")+(entering?" entering":"")} aria-label={chapters[ch].room}>
+ <section className={"room room"+ch+(multiple?" multi":"")+(failed?" no3d":"")+(loaded?" rendered":"")+(entering?" entering":"")} aria-label={chapters[ch].room}>
  <div className="environment" aria-hidden="true">
  {!failed&&<Guard fail={unavailable}><Suspense fallback={null}>
  <Interior skip={!entering} arrived={skip} interactive={!!next} {...{ch,item,index,step,onReady,unavailable}} quiet={reduced||paused||reading} />
@@ -160,12 +178,24 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused}
  {ch===8?<ContactDetails info={info}/>:<button className="discover" onClick={()=>read(true)}>{["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]} <ArrowUpRight size={16}/></button>}
  </div>
  </div>
- <button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
+ {!multiple&&<button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
   {next?<><span className="cueIcon"><ArrowDown className="scrollHint" size={20}/><ArrowUp className="swipeHint" size={20}/></span>
    <span className="cueText"><span><span className="scrollHint">Scroll or click</span><span className="swipeHint">Swipe up or tap</span></span>
    <b>Next · {nextLabel}</b></span></>:<><Map size={17}/>{nextLabel}</>}
- </button>
+ </button>}
  </div>
+ {!entering&&loaded&&!failed&&!guide.hidden&&<Host ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>}
+ {multiple&&<nav className="exhibitBar" aria-label={label+" exhibits"} inert={entering}>
+   <button aria-label="Previous exhibit" onClick={e=>step(-1,e.detail>0)}><ChevronLeft size={18}/><span>Previous</span></button>
+   <div className="meter">
+    <b>{two(index)} / {String(count).padStart(2,"0")}</b>
+    <input type="range" min={1} max={count} value={index+1} aria-label="Select exhibit" aria-valuetext={item.title}
+      onChange={e=>seek(position-index+Number(e.currentTarget.value)-1)}/>
+    <div><i style={{width:(index+1)*100/count+"%"}}/></div>
+   </div>
+   <button className="continue" onClick={e=>step(1,e.detail>0)} aria-label={"Next exhibit, "+nextLabel}>Next <ChevronRight size={18}/></button>
+   <button className="upNext" onClick={e=>step(1,e.detail>0)}><span className="scrollHint">Scroll or click</span><span className="swipeHint">Swipe up or tap</span><ArrowRight size={14}/><b>{nextLabel}</b></button>
+ </nav>}
  </section>
  <div className="stops" aria-hidden="true">{stops.map((_,i)=><div key={i}/>)}</div>
  </div>
@@ -188,6 +218,13 @@ export default function Home(){
  const quick=ch<0
  const [preparing,prepare]=useState(false)
  const [section,highlight]=useState(0)
+ const [index,select]=useState(0),[hidden,setHidden]=useState(false)
+ const dialog=useRef<HTMLDialogElement>(null)
+ function toggle(){
+  setHidden(!hidden)
+  try{sessionStorage.setItem("tour.noGuide",hidden?"0":"1")}catch{/* Session storage is optional. */}
+ }
+ const guide={ask:()=>{expand(false);dialog.current?.showModal()},hidden}
  const map=useRef<HTMLDialogElement>(null)
  const [seen,remember]=useState<number[]>([])
  const visited=useRef<number[]>([])
@@ -229,6 +266,7 @@ export default function Home(){
   const motion=()=>{reduce(mq.matches);if(mq.matches){cut(true);reveal()}}
   const init=requestAnimationFrame(()=>{
    try{
+    setHidden(sessionStorage.getItem("tour.noGuide")==="1")
     const saved=JSON.parse(sessionStorage.getItem("tour.visits")||"[]")
     if(Array.isArray(saved)){
      visited.current=Array.from(new Set<number>(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<8)))
@@ -274,24 +312,30 @@ export default function Home(){
   <div className="right">
    {ch<=0&&<Resume info={info}/>}
    <button className="mode" aria-busy={preparing} onClick={()=>{if(quick){expand(false);prepare(true)}else go(-1)}}>{quick?<Map/>:<List/>}{preparing?"Opening…":quick?"Campus":"Quick Overview"}</button>
-   {ch<=0&&<Assistant visit={navigate} personal={info} quick={quick}/>}
+   <Assistant visit={navigate} personal={info} quick={quick} focus={{ch:quick?section:ch,index:quick?-1:index}} {...{dialog,hidden,toggle}}/>
    <button className="menu" ref={trigger} onClick={()=>expand(!menu)} aria-expanded={menu} aria-label="Navigation">{menu?<X/>:<Menu/>}</button>
   </div>
  </header>
  {quick&&<Overview info={info} entry={entry} highlight={highlight}/>}
  {(ch===0||crossing||preparing)&&<main inert={preparing} className={preparing?"explorer preparing":crossing?"explorer crossing":"explorer"} aria-hidden={crossing||preparing}>
  <City onPrepared={preparing?()=>go(0):undefined} atDoor={()=>{if(flight>=0)show(flight,true)}} seen={seen} mounted={mounted} view={view} change={change} visit={i=>go(chapterFor(i),true)}>
-  <section className="intro">
+  {(live,quiet)=><section className="intro">
    <small><i/>{person.role}</small>
    <h1 tabIndex={-1}>{info.name||"Portfolio"}<em>.</em></h1>
    <p>I build AI tools and backend systems, from paper retrieval to concurrent job processing.</p>
-   <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore My World <ArrowRight size={18}/></button></div>
+   <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore Museum <ArrowRight size={18}/></button></div>
    <Contact info={info}/>
-  </section>
+   {!hidden&&<div className="welcome">
+     {live?<Host quiet={quiet||paused} ask={guide.ask} event="welcome"/>:<div className="hostSpace"/>}
+     <div><p>{welcome(info)}</p>
+     <button className="invite" onClick={guide.ask}><Sparkles size={15}/> Ask NOVA <ArrowUpRight size={14}/></button></div>
+     <button className="dismiss" aria-label="Hide guide" onClick={toggle}><X size={16}/></button>
+   </div>}
+  </section>}
  </City>
  {flight>=0&&<div className="arrival"><span>Entering {chapters[flight].room.toLowerCase()}</span></div>}
  </main>}
- {ch>0&&<Room {...{follow,expandMap,paused}} home={()=>go(0)} reveal={reveal} key={entry} ch={ch} info={info} reduced={reduced} skip={skipFlight} instant={skip}/>}
+ {ch>0&&<Room {...{guide,select,follow,expandMap,paused}} home={()=>go(0)} reveal={reveal} key={entry} ch={ch} info={info} reduced={reduced} skip={skipFlight} instant={skip}/>}
  {!quick&&ch===0&&<footer className="rail"><span className="start">8 stops · 10 projects</span><button className="expandMap" aria-label="Expand campus map" onClick={expandMap}><MapPin/>Campus map</button></footer>}
  <dialog ref={map} className="campusMap" aria-labelledby="mapTitle">
   <div className="row"><h2 id="mapTitle">Campus map</h2><button aria-label="Close campus map" onClick={()=>map.current?.close()}><X/></button></div>

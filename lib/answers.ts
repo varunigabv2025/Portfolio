@@ -18,6 +18,6 @@ export function answer(input:string):{text:string;href:string}[]{
   if(named.length||skill)return scoped.map(p=>({text:p.name+" · "+p.stack.join(", ")+". "+(projects.find(x=>x.repo===p.repo)?.result||p.summary),href:source(p)}))
   if(/back.?end| api |server/.test(q))return list(all.filter(p=>p.stack.some(s=>["Express","FastAPI","Go","FAISS"].includes(s))))
   if(/ ai | ml |machine learning|techniques/.test(q))return all.filter(p=>p.concepts.some(c=>["RAG","Classification","Computer vision"].includes(c))).map(p=>({text:p.name+" — "+p.concepts.join(", "),href:source(p)}))
-  if(/featured|projects|portfolio/.test(q))return list(projects)
+  if(/featured|^ (projects|portfolio) $/.test(q))return list(projects)
   return []
 }

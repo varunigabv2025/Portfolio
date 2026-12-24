@@ -32,7 +32,7 @@ export function useMuseumWalk(stops:Stop[],ch:number,follow:(n:number)=>void,qui
  const step=useCallback((delta:number,pointer=false)=>{
   if(pointer&&performance.now()<suppress.current)return
   const node=walk.current,n=current.current+delta
-  if(node&&stops[n])node.scrollTo({top:n*node.clientHeight,behavior:quiet?"instant":"smooth"})
+  if(node&&stops[n])node.scrollTo({top:n*node.clientHeight,behavior:quiet||Math.abs(delta)>1?"instant":"smooth"})
  },[quiet,stops])
  useEffect(()=>{
   function key(e:KeyboardEvent){
@@ -47,6 +47,7 @@ export function useMuseumWalk(stops:Stop[],ch:number,follow:(n:number)=>void,qui
  },[step])
  const gesture={
   onPointerDownCapture(e:PointerEvent<HTMLDivElement>){
+   if((e.target as HTMLElement).closest("input")){touch.current=null;return}
    const region=(e.target as HTMLElement).closest<HTMLElement>(".story")
    if(region&&region.scrollHeight>region.clientHeight+1){touch.current=null;return}
    touch.current=e.pointerType==="touch"&&e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
@@ -63,5 +64,9 @@ export function useMuseumWalk(stops:Stop[],ch:number,follow:(n:number)=>void,qui
    if(direction)step(direction)
   }
  }
- return {walk,position,step,gesture,scroll}
+ function seek(absolute:number){
+  const node=walk.current
+  if(node&&stops[absolute])node.scrollTo({top:absolute*node.clientHeight,behavior:"instant"})
+ }
+ return {walk,position,step,gesture,scroll,seek}
 }

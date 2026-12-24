@@ -13,7 +13,7 @@
 .intro h1{font-size:clamp(35px,4.72vw,82px);margin:14px 0 16px}
 .intro .actions{margin-top:21px}
 .intro .primary{background:linear-gradient(125deg,#cdeeff,var(--accent));color:#081321;border-radius:14px;box-shadow:inset 0 1px white,0 7px 25px #437fc732}
-.intro .primary:hover{background:var(--ink);box-shadow:0 7px 30px #8ddfff42}
+.intro .primary:hover{color:#071625;background:var(--ink);box-shadow:0 7px 30px #8ddfff42}
 .intro .links{margin:7px 0}
 .intro .links a{font-size:14px}
 .pin:before,.hint,.tools,.exhibitBar{background:var(--glass);border:1px solid #aadfff52;box-shadow:inset 0 1px #e7edf512,0 6px 22px #020c2036}
@@ -194,3 +194,25 @@
  .exhibitBar .upNext b{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
 .guideLinks a{min-height:44px}
+
+/* NOVA's shortcut advances one room, while the display controls browse each item. */
+.guidance:has(.tourActions) .guideNote{flex:1;max-width:26em;min-width:0}
+.tourActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;margin-top:4px}
+.followNova{min-height:44px;font-size:inherit;position:relative;isolation:isolate;padding:0 11px;color:#071625;gap:6px}
+.followNova:before{content:"";position:absolute;inset:4px 0;z-index:-1;border-radius:9px;background:linear-gradient(120deg,#c7f1ff,#83d7ff)}
+.followNova:hover{color:#071625}
+.followNova:hover:before{background:white}
+.followNova:active:before{inset-block:6px}
+.wayfinding .endTour{color:var(--accent);gap:6px;white-space:nowrap}
+.guidePanel .guideLinks .joinTour{color:var(--accent)}
+@media(max-width:960px){
+ .tourActions{font-size:12px;gap:0 4px}
+ .tourActions .followNova{padding:0 7px;gap:3px}
+ .walk .tourActions .discover{gap:2px}
+ .tourActions svg{width:14px}
+}
+@media(max-width:419px),(min-width:760px) and (max-width:900px){
+ .tourActions .discover svg{display:none}
+ .guidance:has(.tourActions) :is(.host,.hostSpace){width:min(21vw,11vh,82px)}
+ .guidance:has(.tourActions) .guideNote{padding-inline:8px}
+}

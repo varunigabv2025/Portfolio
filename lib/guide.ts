@@ -1,13 +1,49 @@
 import {all,archive,projects,source,person,experience} from "./profile.ts"
 import {answer,related} from "./answers.ts"
-import {exhibits,events,projectCategories,skillGroups} from "./exhibits.ts"
+import {exhibits,events,projectCategories,skillGroups,subjects} from "./exhibits.ts"
 import {chapters,type Personal} from "./districts.ts"
 
 export type Focus={ch:number;index:number}
 export type Result={text:string;href:string;external?:boolean}
 export function welcome(info:Personal){
  const name=info.name?.split(" ")[0]
- return "I’m NOVA. Pick a building or follow me through "+(name?name+"'s":"the")+" museum."
+ return "I’m NOVA. I’ll show you "+(name?name+"'s":"the")+" museum in eight stops. You can also pick any building."
+}
+// A shortcut between galleries. Regular arrows and swipes still visit every exhibit.
+export function nextHighlight({ch,index}:Focus,info:Personal):Focus|null{
+ if(ch<0||ch>=chapters.length-1)return null
+ const hall=ch+1
+ const items=exhibits(hall,info)
+ let target=0
+ if(ch===2){
+  const stack=all[index]?.stack||[]
+  const topic=["BM25","Go","PyTorch","React Native","PostgreSQL","FastAPI","TypeScript","Python"]
+   .find(skill=>subjects.includes(skill)&&stack.includes(skill))
+  target=items.findIndex(item=>item.title===topic)
+ }else if(hall===5)target=items.findIndex(item=>item.title==="Applied learning")
+ else if(hall===7)target=events(info).findIndex(event=>event.repo==="SkillHive")
+ return {ch:hall,index:Math.max(0,target)}
+}
+export function narration(focus:Focus,info:Personal){
+ const {ch,index}=focus
+ if(ch===1)return "I’ll lead you through each room. Let’s start with a research tool."
+ if(ch===2){
+  const next=nextHighlight(focus,info)!
+  const skill=subjects[next.index]
+  if(all[index]?.stack.includes(skill))return "Let’s visit the lab and see where "+skill+" fits in."
+  return "Let’s explore the tools behind these projects in the lab."
+ }
+ if(ch===3){
+  if(subjects[index]==="BM25")return "BM25 finds exact terms in papers. Next, the workspace."
+  if(subjects[index]==="Go")return "Go lets workers run jobs in parallel. Let’s visit the workspace."
+  return "Open the graph to see "+subjects[index]+" in use, or follow me to the workspace."
+ }
+ if(ch===4)return "I’ll show you how two AI models were tested."
+ if(ch===5)return "Let’s look at the machine learning certificate."
+ if(ch===6)return "Come see what the team built with SkillHive AI."
+ if(ch===7)return "Let’s head up to the rooftop to get in touch."
+ if(ch===8)return "We’re at the last stop. Get in touch here or come back to campus with me."
+ return tourTip(focus,info)
 }
 // Keep prompts attached to projects even if their gallery order changes.
 const projectTips:Record<string,string>={

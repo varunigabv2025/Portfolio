@@ -73,7 +73,7 @@ test("Solo builds have a technical focus and only team records identify a contri
  assert.equal(archive.find(p=>p.contribution).repo,"SkillHive")
 })
 
-import {guide,introduction,welcome,tourTip} from "../lib/guide.ts"
+import {guide,introduction,welcome,tourTip,nextHighlight,narration} from "../lib/guide.ts"
 const focus={ch:2,index:2}
 test("Guide scopes sources, demos and stacks to the selected project",()=>{
  assert.match(introduction(focus,{}),/GoTask/)
@@ -101,5 +101,23 @@ test("NOVA guides all eight stops and gives each project its own cue",()=>{
   const tips=exhibits(ch,{}).map((_,index)=>tourTip({ch,index},{}))
   assert.ok(tips.length&&tips.every(t=>t&&!t.includes("undefined")))
   if(ch===2)assert.equal(new Set(tips).size,10)
+ }
+})
+
+test("NOVA leads through each room and adapts the lab stop to the project",()=>{
+ let focus={ch:0,index:0}
+ for(let ch=1;ch<=8;ch++){
+  focus=nextHighlight(focus,{})
+  assert.equal(focus.ch,ch)
+  assert.ok(exhibits(ch,{})[focus.index])
+  assert.ok(narration(focus,{}))
+ }
+ assert.equal(nextHighlight(focus,{}),null)
+ const projects=exhibits(2,{})
+ for(const [name,skill] of [["ResearchMate AI","BM25"],["GoTask","Go"],["MiniLedger","React Native"]]){
+  const current={ch:2,index:projects.findIndex(item=>item.title===name)}
+  const next=nextHighlight(current,{})
+  assert.equal(exhibits(next.ch,{})[next.index].title,skill)
+  assert.ok(narration(current,{}).includes(skill))
  }
 })

@@ -7,8 +7,8 @@ import {guide,introduction,type Focus} from "../lib/guide"
 import {exhibits} from "../lib/exhibits"
 import {chapters,type Personal} from "../lib/districts"
 
-type Props={quick:boolean;visit:(i:number)=>void;personal:Personal;focus:Focus;dialog:RefObject<HTMLDialogElement|null>;hidden:boolean;toggle:()=>void}
-export default function Assistant({visit,personal,quick,focus,dialog,hidden,toggle}:Props){
+type Props={quick:boolean;startTour?:()=>void;visit:(i:number)=>void;personal:Personal;focus:Focus;dialog:RefObject<HTMLDialogElement|null>;hidden:boolean;toggle:()=>void}
+export default function Assistant({startTour,visit,personal,quick,focus,dialog,hidden,toggle}:Props){
  const [query,change]=useState(""),[asked,ask]=useState("")
  const results=asked?guide(asked,focus,personal):[]
  const selected=focus.ch===2&&focus.index>=0?all[focus.index]:null
@@ -42,6 +42,7 @@ export default function Assistant({visit,personal,quick,focus,dialog,hidden,togg
     onClick={e=>{if(target>=0){e.preventDefault();jump(target)}}}>{r.text}<ArrowUpRight size={18}/></a>
   }):<p>I couldn’t find that in the verified records. Try a project name or a skill.</p>)}</div>
   <div className="guideLinks">
+   {startTour&&<button className="joinTour" onClick={()=>{dialog.current?.close();startTour()}}>Guide me</button>}
    {[2,3,8].map(n=><button key={n} onClick={()=>jump(n)}>{chapters[n].label}</button>)}
    <button onClick={()=>{toggle();dialog.current?.close()}}>{hidden?"Show guide":"Hide guide"}</button>
   </div>

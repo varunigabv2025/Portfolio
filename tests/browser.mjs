@@ -124,12 +124,12 @@ try {
   assert.equal(await page.locator(".welcome").count(),0)
   await button("Ask about my work").click()
   await button("Show guide").click()
-  await button("Explore Museum").click()
+  await button("Tour with NOVA").click()
   if(width===1440)await page.locator(".skipMotion").evaluate(b=>b.click())
   await page.locator(".room1.rendered").waitFor()
   assert.equal(await page.locator(".station,.marks,.rail,.hold").count(),0)
-  await checkCue()
-  assert.match(await page.locator(".continue").innerText(),/Projects/)
+  await page.locator(".followNova").waitFor()
+  assert.match(await page.locator(".followNova").innerText(),/Projects/)
   if(width===390){
    const session=await page.context().newCDPSession(page)
    const point=y=>[{x:175,y}]
@@ -139,7 +139,7 @@ try {
   }else if(width===1440){
    await page.mouse.move(960,430)
    await page.mouse.wheel(0,640)
-  }else await page.locator(".continue").click()
+  }else await page.locator(".followNova").click()
   await waitTitle("ResearchMate AI")
   await page.waitForTimeout(700)
   await checkCue()
@@ -154,6 +154,22 @@ try {
    await waitTitle("ResearchMate AI")
    await page.waitForTimeout(480)
   }
+  assert.match(await page.locator(".tip").innerText(),/BM25/)
+  if(width===768){
+   await page.locator(".followNova").press("Enter")
+   await waitTitle("BM25")
+   await page.locator(".endTour").click()
+   await page.locator(".host").click()
+   await button("Guide me").click()
+   for(const ch of [4,5,6,7,8]){
+    await page.locator(".followNova").click()
+    await page.locator(".room"+ch+" .followNova").waitFor()
+   }
+   await button("Finish tour").click()
+   await page.locator(".welcome").getByText(/Thanks for exploring/).waitFor()
+   await page.goto(url+"#projects")
+   await page.locator(".room2.rendered .host").waitFor()
+  }else await button("Leave guided tour").click()
   const guideBot=page.locator(".room .guidance .host")
   assert.match(await page.locator(".tip").innerText(),/Follow an answer/)
   await guideBot.focus()

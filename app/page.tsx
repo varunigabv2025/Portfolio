@@ -8,7 +8,7 @@ import Exhibition,{ProjectList,Reading} from "../components/Exhibition"
 import {useMuseumWalk} from "../components/ExhibitNavigation"
 import Skills,{SkillList} from "../components/Skills"
 import {chapters,chapterFor,startView,privateReview,type Personal} from "../lib/districts"
-import {welcome,tourTip} from "../lib/guide"
+import {welcome,tourTip,narration,nextHighlight} from "../lib/guide"
 import {exhibits,subjects,events} from "../lib/exhibits"
 import {experience,credentials,projects,source,person,publicProfile} from "../lib/profile"
 
@@ -36,7 +36,7 @@ function ContactDetails({info}:{info:Personal}){
  </>
 }
 
-type GuideProps={ask:()=>void;hidden:boolean}
+type GuideProps={ask:()=>void;hidden:boolean;leading:boolean;end:()=>void;finish:()=>void}
 function Host({ask,quiet,event,room=false}:{ask:()=>void;quiet:boolean;event:string;room?:boolean}){
  const [attention,set]=useState(false),[failed,fail]=useState(false)
  if(failed)return null
@@ -157,8 +157,14 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
   const resize=new ResizeObserver(measure)
   resize.observe(region)
   return ()=>resize.disconnect()
- },[walk,position,guide.hidden])
- const guided=!guide.hidden&&!failed
+ },[walk,position,guide.hidden,guide.leading])
+ const guided=!guide.hidden&&(!failed||guide.leading)
+ const highlight=guide.leading?nextHighlight({ch,index},info):null
+ function advance(){
+  if(!highlight){guide.finish();return}
+  const n=stops.findIndex(stop=>stop.hall===highlight.ch&&stop.index===highlight.index)
+  if(n>=0)seek(n)
+ }
  const action=["","About me","Project details","Explore skill graph","Read experience","Academic journey","Inspect credential","Event details"][ch]
  const hero=ch===1?"Welcome to the museum.":ch===8?"Rooftop lounge":item.title
  return <main className="museum">
@@ -180,14 +186,20 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
  {ch===8&&<ContactDetails info={info}/>}
  </div>
  <div className={guided?"guidance":undefined}>
- {guided&&(loaded&&!entering?<Host ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>:<div className="hostSpace"/>)}
+ {guided&&!failed&&(loaded&&!entering?<Host ask={guide.ask} quiet={paused||reduced||reading} event={ch+"-"+index} room/>:<div className="hostSpace"/>)}
  <div className={guided?"guideNote":undefined}>
- {guided&&<div key={position} className="tip"><b>NOVA</b> {tourTip({ch,index},info)}</div>}
+ {guided&&<div key={position} className="tip"><b>NOVA</b> {guide.leading?narration({ch,index},info):tourTip({ch,index},info)}</div>}
+ <div className={guide.leading?"tourActions":undefined}>
  {ch!==8&&<button className="discover" onClick={()=>read(true)}>{action} <ArrowUpRight size={16}/></button>}
+ {guide.leading&&<button className="followNova" onClick={advance}
+   aria-label={highlight?"Next stop with NOVA, "+chapters[highlight.ch].label:"Finish tour"}>
+   {highlight?chapters[highlight.ch].label:"Finish tour"} <ArrowRight size={16}/>
+ </button>}
  </div>
  </div>
  </div>
- {!multiple&&<button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
+ </div>
+ {!multiple&&!guide.leading&&<button className="continue" disabled={entering} onClick={e=>next?step(1,e.detail>0):home()}>
   {next?<><span className="cueIcon"><ArrowDown className="scrollHint" size={20}/><ArrowUp className="swipeHint" size={20}/></span>
    <span className="cueText"><span><span className="scrollHint">Scroll or click</span><span className="swipeHint">Swipe up or tap</span></span>
    <b>Next · {nextLabel}</b></span></>:<><Map size={17}/>{nextLabel}</>}
@@ -209,8 +221,8 @@ function Room({ch,info,reduced,skip,instant,reveal,follow,home,expandMap,paused,
  </div>
  <footer className="wayfinding">
  <button className="expandMap" onClick={expandMap} aria-label="Campus map"><MapPin size={17}/>Campus map</button>
- <span className="stopNumber">Stop {two(ch-1)} / 08</span>
- <div className="routeLine"><div style={{width:100*(position+1)/stops.length+"%"}}/></div>
+ {guide.leading?<button className="stopNumber endTour" onClick={guide.end} aria-label="Leave guided tour" title="Leave guided tour">NOVA · {two(ch-1)} / 08 <X size={15}/></button>:<span className="stopNumber">Stop {two(ch-1)} / 08</span>}
+ <div className="routeLine"><div style={{width:100*(guide.leading?ch/(chapters.length-1):(position+1)/stops.length)+"%"}}/></div>
  </footer>
  {reading&&<DetailView selection={{ch,index}} info={info} close={()=>read(false)}/>}
  </main>
@@ -227,12 +239,13 @@ export default function Home(){
  const [preparing,prepare]=useState(false)
  const [section,highlight]=useState(0)
  const [index,select]=useState(0),[hidden,setHidden]=useState(false)
+ const [leading,lead]=useState(false),[finished,complete]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
  function toggle(){
+  lead(false)
   setHidden(!hidden)
   try{sessionStorage.setItem("tour.noGuide",hidden?"0":"1")}catch{/* Session storage is optional. */}
  }
- const guide={ask:()=>{expand(false);dialog.current?.showModal()},hidden}
  const map=useRef<HTMLDialogElement>(null)
  const [seen,remember]=useState<number[]>([])
  const visited=useRef<number[]>([])
@@ -248,6 +261,7 @@ export default function Home(){
  },[])
  const show=useCallback((n:number,walk=false)=>{
   clearTimeout(timer.current);clearTimeout(after.current)
+  if(n<=0)lead(false)
   prepare(false);follow(n);restart(i=>i+1);fly(-1);cross(walk);if(!walk)change(startView);expand(false)
   if(n>=0)window.scrollTo({top:0,behavior:"instant"})
   cut(!walk)
@@ -302,6 +316,11 @@ export default function Home(){
   if(crossing)reveal()
   cut(true)
  }
+ function startTour(){
+  lead(true)
+  complete(false)
+  if(ch===0)go(1,true)
+ }
  function navigate(index:number){
   if(!quick){go(index);return}
   prepare(false)
@@ -310,6 +329,8 @@ export default function Home(){
   expand(false)
   restart(i=>i+1)
  }
+ const guide={ask:()=>{expand(false);dialog.current?.showModal()},hidden,leading,
+  end:()=>lead(false),finish:()=>{complete(true);go(0)}}
  const current=quick?section:flight>=0?flight:ch
  return <>
  <header className="navigation visiting">
@@ -320,7 +341,7 @@ export default function Home(){
   <div className="right">
    {ch<=0&&<Resume info={info}/>}
    <button className="mode" aria-busy={preparing} onClick={()=>{if(quick){expand(false);prepare(true)}else go(-1)}}>{quick?<Map/>:<List/>}{preparing?"Opening…":quick?"Campus":"Quick Overview"}</button>
-   <Assistant visit={navigate} personal={info} quick={quick} focus={{ch:quick?section:ch,index:quick?-1:index}} {...{dialog,hidden,toggle}}/>
+   <Assistant startTour={!hidden&&!leading&&!quick&&ch>0?startTour:undefined} visit={navigate} personal={info} quick={quick} focus={{ch:quick?section:ch,index:quick?-1:index}} {...{dialog,hidden,toggle}}/>
    <button className="menu" ref={trigger} onClick={()=>expand(!menu)} aria-expanded={menu} aria-label="Navigation">{menu?<X/>:<Menu/>}</button>
   </div>
  </header>
@@ -331,11 +352,11 @@ export default function Home(){
    <small><i/>{person.role}</small>
    <h1 tabIndex={-1}>{info.name||"Portfolio"}<em>.</em></h1>
    <p>I build AI tools and backend systems, from paper retrieval to concurrent job processing.</p>
-   <div className="actions"><button className="primary" onClick={()=>go(1,true)}>Explore Museum <ArrowRight size={18}/></button></div>
+   <div className="actions"><button className="primary" onClick={hidden?()=>go(1,true):startTour}>{hidden?"Explore Museum":"Tour with NOVA"} <ArrowRight size={18}/></button></div>
    <Contact info={info}/>
    {!hidden&&<div className="welcome">
      {live?<Host quiet={quiet||paused} ask={guide.ask} event="welcome"/>:<div className="hostSpace"/>}
-     <div><p>{welcome(info)}</p>
+     <div><p>{finished?"Thanks for exploring with me! Pick a building to revisit your favorite stop.":welcome(info)}</p>
      <button className="invite" onClick={guide.ask}><Sparkles size={15}/> Ask NOVA <ArrowUpRight size={14}/></button></div>
      <button className="dismiss" aria-label="Hide guide" onClick={toggle}><X size={16}/></button>
    </div>}

@@ -1,0 +1,54 @@
+name: Publish career museum to GitHub Pages
+on:
+  push:
+    branches: [publish/museum-pages]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: museum-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint -- --max-warnings 0 && npm run typecheck && npm test
+      - name: Export the public museum
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Portfolio
+          SITE_URL: https://varunigabv2025.github.io/Portfolio
+          NEXT_PUBLIC_DISPLAY_NAME: ${{ vars.NEXT_PUBLIC_DISPLAY_NAME }}
+          NEXT_PUBLIC_CONTACT_GITHUB: ${{ vars.NEXT_PUBLIC_CONTACT_GITHUB }}
+          NEXT_PUBLIC_CONTACT_LINKEDIN: ${{ vars.NEXT_PUBLIC_CONTACT_LINKEDIN }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ secrets.NEXT_PUBLIC_CONTACT_EMAIL }}
+          NEXT_PUBLIC_CONTACT_PHONE: ${{ secrets.NEXT_PUBLIC_CONTACT_PHONE }}
+        run: |
+          test -n "$NEXT_PUBLIC_DISPLAY_NAME" && test -n "$NEXT_PUBLIC_CONTACT_GITHUB" && test -n "$NEXT_PUBLIC_CONTACT_LINKEDIN" || { echo "Set the public profile variables before publishing."; exit 1; }
+          npm run build
+          touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - name: Publish the static export
+        id: release
+        uses: actions/deploy-pages@v4
